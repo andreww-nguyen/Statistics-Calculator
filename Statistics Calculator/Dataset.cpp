@@ -1,11 +1,11 @@
 #include "Dataset.h"
 
 Dataset::Dataset()
-	: count{0}, dataPtr{nullptr}
+	: count{0}, size{0}, dataPtr{nullptr}
 {}
 
 Dataset::Dataset(int size)
-	: count{size}, dataPtr{new double[size]}
+	: count{0}, size{size}, dataPtr{new double[size]}
 {}
 
 Dataset::~Dataset()
@@ -13,26 +13,32 @@ Dataset::~Dataset()
 	delete[] dataPtr;
 }
 
-int Dataset::size() const
+int Dataset::length() const
 {
 	return count;
 }
 
+int Dataset::capacity() const
+{
+	return size;
+}
+
 void Dataset::insert(double val)
 {
-	// create the new dataset with one more element
-	if (count == 0)
+	// create the new dataset with one element
+	if (count == 0 && size == 0)
 	{
 		dataPtr = new double[++count];
+		size = 1;
 		dataPtr[0] = val;
 	}
-	else
+	else if (count >= size) // allocate a a new array double the size if we reached max capacity
 	{
 		// create a temporary pointer to the old data
 		double *temp = dataPtr;
 
 		// allocate a new array for dataPtr
-		dataPtr = new double[count + 1];
+		dataPtr = new double[size * 2];
 
 		int oldPtr = 0;
 		int newPtr = 0;
@@ -53,11 +59,14 @@ void Dataset::insert(double val)
 		// continue copying the rest of the values
 		for (; oldPtr < count; oldPtr++, newPtr++)
 			dataPtr[newPtr] = temp[oldPtr];
-		
+
 		// delete the old array
 		delete[] temp;
+		size *= 2;
 		++count;
 	}
+	else
+		dataPtr[count++] = val;
 }
 
 void Dataset::insertRandom(int numsToAdd)
@@ -103,6 +112,19 @@ void Dataset::insertRandom(int numsToAdd)
 		quickSort(0, count - 1);
 	}
 }
+
+void Dataset::deletePos(int index)
+{
+	if (!inBounds(index))
+		throw OutOfBounds(index);
+	// overwrite the given index with the next index
+	// the last index will be inaccessible when we loop over
+	// because it is not considered in the count anymore
+	for (int i = index; i < count; ++i)
+		dataPtr[i] = dataPtr[i + 1];
+	--count;
+}
+
 
 double &Dataset::operator [](int index)
 {
