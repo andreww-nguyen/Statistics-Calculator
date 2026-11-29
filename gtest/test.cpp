@@ -25,13 +25,13 @@ TEST(DatasetTests, InsertExpandsDataset)
 	EXPECT_EQ(data.length(), 1);
 	EXPECT_DOUBLE_EQ(data[0], 3.0);
 
-	data.insert(2.0);
+	data.insert(1.0);
 	EXPECT_EQ(data.capacity(), 2);
 	EXPECT_EQ(data.length(), 2);
-	EXPECT_DOUBLE_EQ(data[0], 2.0);
+	EXPECT_DOUBLE_EQ(data[0], 1.0);
 	EXPECT_DOUBLE_EQ(data[1], 3.0);
 
-	data.insert(1.0);
+	data.insert(2.0);
 	EXPECT_EQ(data.length(), 3);
 	EXPECT_EQ(data.capacity(), 4);
 	EXPECT_DOUBLE_EQ(data[0], 1.0);
@@ -39,12 +39,35 @@ TEST(DatasetTests, InsertExpandsDataset)
 	EXPECT_DOUBLE_EQ(data[2], 3.0);
 
 	EXPECT_ANY_THROW(data[3]);
-	EXPECT_ANY_THROW(data[-1] = 5.0);
+	// EXPECT_ANY_THROW(data[-1] = 5.0);
 }
 
 TEST(DatasetTests, InsertWhenCountSmallerThanSize)
 {
+	Dataset data{2};
+	EXPECT_EQ(data.length(), 0);
+	EXPECT_EQ(data.capacity(), 2);
 
+	data.insert(5.5);
+	EXPECT_EQ(data.length(), 1);
+	EXPECT_EQ(data.capacity(), 2);
+	EXPECT_DOUBLE_EQ(data[0], 5.5);
+
+	data.insert(2.5);
+	EXPECT_EQ(data.length(), 2);
+	EXPECT_EQ(data.capacity(), 2);
+	EXPECT_DOUBLE_EQ(data[0], 2.5);
+	EXPECT_DOUBLE_EQ(data[1], 5.5);
+
+	data.insert(0.0);
+	EXPECT_EQ(data.length(), 3);
+	EXPECT_EQ(data.capacity(), 4);
+
+	EXPECT_DOUBLE_EQ(data[0], 0.0);
+	EXPECT_DOUBLE_EQ(data[1], 2.5);
+	EXPECT_DOUBLE_EQ(data[2], 5.5);
+	EXPECT_ANY_THROW(data[3]);
+	EXPECT_ANY_THROW(data[4]);
 }
 
 TEST(DatasetTests, OperatorIndex)
@@ -58,18 +81,269 @@ TEST(DatasetTests, OperatorIndex)
 	EXPECT_DOUBLE_EQ(data[2], 2.0);
 
 	EXPECT_ANY_THROW(data[3]);
-	EXPECT_ANY_THROW(data[-1] = 5.0);
+	// EXPECT_ANY_THROW(data[-1] = 5.0);
 }
 
-
-TEST(DatasetTests, DeletePos)
+TEST(DatasetTests, DeleteOneValAtBeginning)
 {
-	Dataset data{5};
-
-	data.insert(5.0);
-	data.insert(4.0);
-	data.insert(3.0);
-	data.insert(2.0);
+	Dataset data{7};
 	data.insert(1.0);
+	data.insert(1.0);
+	data.insert(1.5);
+	data.insert(1.5);
+	data.insert(2.0);
+	data.insert(2.0);
 
+	EXPECT_EQ(data.length(), 6);
+	EXPECT_EQ(data.capacity(), 7);
+
+	data.deleteVal(1.0, false);
+	EXPECT_EQ(data.length(), 5);
+	EXPECT_EQ(data.capacity(), 7);
+	EXPECT_DOUBLE_EQ(data[0], 1.0);
+	EXPECT_DOUBLE_EQ(data[1], 1.5);
+	EXPECT_DOUBLE_EQ(data[2], 1.5);
+	EXPECT_DOUBLE_EQ(data[3], 2.0);
+	EXPECT_DOUBLE_EQ(data[4], 2.0);
+}
+
+TEST(DatasetTests, DeleteMultipleValAtBeginning)
+{
+	Dataset data{7};
+	data.insert(1.0);
+	data.insert(1.0);
+	data.insert(1.5);
+	data.insert(1.5);
+	data.insert(2.0);
+	data.insert(2.0);
+
+	EXPECT_EQ(data.length(), 6);
+	EXPECT_EQ(data.capacity(), 7);
+
+	data.deleteVal(1.0, true);
+	EXPECT_EQ(data.length(), 4);
+	EXPECT_EQ(data.capacity(), 7);
+	EXPECT_DOUBLE_EQ(data[0], 1.5);
+	EXPECT_DOUBLE_EQ(data[1], 1.5);
+	EXPECT_DOUBLE_EQ(data[2], 2.0);
+	EXPECT_DOUBLE_EQ(data[3], 2.0);
+}
+
+TEST(DatasetTests, DeleteOneValInMiddle)
+{
+	Dataset data{7};
+	data.insert(1.0);
+	data.insert(1.0);
+	data.insert(1.5);
+	data.insert(1.5);
+	data.insert(2.0);
+	data.insert(2.0);
+
+	EXPECT_EQ(data.length(), 6);
+	EXPECT_EQ(data.capacity(), 7);
+
+	data.deleteVal(1.5, false);
+	EXPECT_EQ(data.length(), 5);
+	EXPECT_EQ(data.capacity(), 7);
+	EXPECT_DOUBLE_EQ(data[0], 1.0);
+	EXPECT_DOUBLE_EQ(data[1], 1.0);
+	EXPECT_DOUBLE_EQ(data[2], 1.5);
+	EXPECT_DOUBLE_EQ(data[3], 2.0);
+	EXPECT_DOUBLE_EQ(data[4], 2.0);
+}
+
+TEST(DatasetTests, DeleteMultipleValInMiddle)
+{
+	Dataset data{7};
+	data.insert(1.0);
+	data.insert(1.0);
+	data.insert(1.5);
+	data.insert(1.5);
+	data.insert(2.0);
+	data.insert(2.0);
+
+	EXPECT_EQ(data.length(), 6);
+	EXPECT_EQ(data.capacity(), 7);
+
+	data.deleteVal(1.5, true);
+	EXPECT_EQ(data.length(), 4);
+	EXPECT_EQ(data.capacity(), 7);
+	EXPECT_DOUBLE_EQ(data[0], 1.0);
+	EXPECT_DOUBLE_EQ(data[1], 1.0);
+	EXPECT_DOUBLE_EQ(data[2], 2.0);
+	EXPECT_DOUBLE_EQ(data[3], 2.0);
+}
+
+TEST(DatasetTests, DeleteOneValAtEnd)
+{
+	Dataset data{7};
+	data.insert(1.0);
+	data.insert(1.0);
+	data.insert(1.5);
+	data.insert(1.5);
+	data.insert(2.0);
+	data.insert(2.0);
+
+	EXPECT_EQ(data.length(), 6);
+	EXPECT_EQ(data.capacity(), 7);
+
+	data.deleteVal(2.0, false);
+	EXPECT_EQ(data.length(), 5);
+	EXPECT_EQ(data.capacity(), 7);
+	EXPECT_DOUBLE_EQ(data[0], 1.0);
+	EXPECT_DOUBLE_EQ(data[1], 1.0);
+	EXPECT_DOUBLE_EQ(data[2], 1.5);
+	EXPECT_DOUBLE_EQ(data[3], 1.5);
+	EXPECT_DOUBLE_EQ(data[4], 2.0);
+}
+
+TEST(DatasetTests, DeleteMultipleValAtEnd)
+{
+	Dataset data{7};
+	data.insert(1.0);
+	data.insert(1.0);
+	data.insert(1.5);
+	data.insert(1.5);
+	data.insert(2.0);
+	data.insert(2.0);
+
+	EXPECT_EQ(data.length(), 6);
+	EXPECT_EQ(data.capacity(), 7);
+
+	data.deleteVal(2.0, true);
+	EXPECT_EQ(data.length(), 4);
+	EXPECT_EQ(data.capacity(), 7);
+	EXPECT_DOUBLE_EQ(data[0], 1.0);
+	EXPECT_DOUBLE_EQ(data[1], 1.0);
+	EXPECT_DOUBLE_EQ(data[2], 1.5);
+	EXPECT_DOUBLE_EQ(data[3], 1.5);
+
+	EXPECT_ANY_THROW(data[4]);
+}
+
+TEST(DatasetTests, DeleteOneValueInRangeBeginning)
+{
+	Dataset data{4};
+	data.insert(1.0);
+	data.insert(5.0);
+	data.insert(5.5);
+	data.insert(6.0);
+
+	EXPECT_EQ(data.length(), 4);
+	data.deleteRange(-100, 2.0);
+
+	EXPECT_EQ(data.length(), 3);
+	EXPECT_DOUBLE_EQ(data[0], 5.0);
+	EXPECT_DOUBLE_EQ(data[1], 5.5);
+	EXPECT_DOUBLE_EQ(data[2], 6.0);
+
+	Dataset data2{5};
+	data2.insert(1.0);
+	data2.insert(4.0);
+	data2.insert(6.0);
+	data2.insert(10.5);
+	data2.insert(15.5);
+
+	data2.deleteRange(0.0, 3.5);
+
+	EXPECT_EQ(data2.length(), 4);
+	EXPECT_DOUBLE_EQ(data2[0], 4.0);
+	EXPECT_DOUBLE_EQ(data2[1], 6.0);
+	EXPECT_DOUBLE_EQ(data2[2], 10.5);
+	EXPECT_DOUBLE_EQ(data2[3], 15.5);
+}
+
+TEST(DatasetTests, DeleteMultipleValueInRangeBeginning)
+{
+	Dataset data{4};
+	data.insert(1.0);
+	data.insert(5.0);
+	data.insert(5.5);
+	data.insert(6.0);
+
+	EXPECT_EQ(data.length(), 4);
+	data.deleteRange(-100, 5.0);
+
+	EXPECT_EQ(data.length(), 2);
+	EXPECT_DOUBLE_EQ(data[0], 5.5);
+	EXPECT_DOUBLE_EQ(data[1], 6.0);
+
+	Dataset data2{5};
+	data2.insert(1.0);
+	data2.insert(4.0);
+	data2.insert(6.0);
+	data2.insert(10.5);
+	data2.insert(15.5);
+
+	data2.deleteRange(0.0, 5.5);
+
+	EXPECT_EQ(data2.length(), 3);
+	EXPECT_DOUBLE_EQ(data2[0], 6.0);
+	EXPECT_DOUBLE_EQ(data2[1], 10.5);
+	EXPECT_DOUBLE_EQ(data2[2], 15.5);
+}
+
+TEST(DatasetTests, DeleteOneValueAtEnd)
+{
+	Dataset data{4};
+	data.insert(1.0);
+	data.insert(5.0);
+	data.insert(5.5);
+	data.insert(6.0);
+
+	EXPECT_EQ(data.length(), 4);
+	data.deleteRange(5.75, 10.0);
+
+	EXPECT_EQ(data.length(), 3);
+	EXPECT_DOUBLE_EQ(data[0], 1.0);
+	EXPECT_DOUBLE_EQ(data[1], 5.0);
+	EXPECT_DOUBLE_EQ(data[2], 5.5);
+}
+
+TEST(DatasetTests, DeleteMultipleValueInRangeNotIncludingLast)
+{
+	Dataset data{4};
+	data.insert(1.0);
+	data.insert(5.0);
+	data.insert(5.5);
+	data.insert(6.0);
+
+	EXPECT_EQ(data.length(), 4);
+	data.deleteRange(5.0, 5.5);
+
+	EXPECT_EQ(data.length(), 2);
+	EXPECT_DOUBLE_EQ(data[0], 1.0);
+	EXPECT_DOUBLE_EQ(data[1], 6.0);
+}
+
+TEST(DatasetTests, DeleteMultipleValuesInRangeIncludingLast)
+{
+	Dataset data{4};
+	data.insert(1.0);
+	data.insert(5.0);
+	data.insert(5.5);
+	data.insert(6.0);
+
+	EXPECT_EQ(data.length(), 4);
+	data.deleteRange(5.0, 7.0);
+
+	EXPECT_EQ(data.length(), 1);
+	EXPECT_DOUBLE_EQ(data[0], 1.0);
+}
+
+TEST(DatasetTests, DeleteRangeIncludesVal)
+{
+	Dataset data{4};
+	data.insert(1.0);
+	data.insert(3.0);
+	data.insert(5.0);
+	data.insert(5.5);
+	data.insert(6.0);
+
+	EXPECT_EQ(data.length(), 5);
+	data.deleteRange(5.0, 6.0);
+
+	EXPECT_EQ(data.length(), 2);
+	EXPECT_DOUBLE_EQ(data[0], 1.0);
+	EXPECT_DOUBLE_EQ(data[1], 3.0);
 }

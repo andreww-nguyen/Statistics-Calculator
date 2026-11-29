@@ -28,9 +28,10 @@ void Dataset::insert(double val)
 	// create the new dataset with one element
 	if (count == 0 && size == 0)
 	{
-		dataPtr = new double[++count];
+		dataPtr = new double[count + 1];
 		size = 1;
 		dataPtr[0] = val;
+		++count;
 	}
 	else if (count >= size) // allocate a a new array double the size if we reached max capacity
 	{
@@ -66,7 +67,28 @@ void Dataset::insert(double val)
 		++count;
 	}
 	else
-		dataPtr[count++] = val;
+	{
+		// if inserted as first element
+		if (count == 0)
+		{
+			dataPtr[0] = val;
+			++count;
+			return;
+		}
+
+		// find the position to insert the val
+		int oldPtr = 0;
+		while (oldPtr < count && dataPtr[oldPtr] <= val)
+			++oldPtr;
+				
+		// shift the elements to the right starting from the end
+		for (int newPtr = count; newPtr > oldPtr; --newPtr)
+			dataPtr[newPtr] = dataPtr[newPtr - 1];
+
+		// insert val at i, which is still at the position to insert
+		dataPtr[oldPtr] = val;
+		++count;
+	}
 }
 
 void Dataset::insertRandom(int numsToAdd)
@@ -117,22 +139,82 @@ void Dataset::deletePos(int index)
 {
 	if (!inBounds(index))
 		throw OutOfBounds(index);
-	// overwrite the given index with the next index
+
+	--count;
+	// overwrite the position with the next index
 	// the last index will be inaccessible when we loop over
 	// because it is not considered in the count anymore
 	for (int i = index; i < count; ++i)
 		dataPtr[i] = dataPtr[i + 1];
-	--count;
 }
 
-
-double &Dataset::operator [](int index)
+void Dataset::deleteVal(double val, bool all)
 {
-	if (!inBounds(index))
-		throw (OutOfBounds(index));
+	while (true)
+	{
+		int index = find(val);
 
-	return dataPtr[index];
+		// no more occurences of val
+		if (index == -1)
+			return;
+
+		// delete the index
+		deletePos(index);
+
+		// return if only one deletion
+		if (!all)
+			return;
+	}
 }
+
+void Dataset::deleteRange(double startVal, double endVal)
+{
+	// find the first index to start deleting from
+	int low = 0;
+	int high = count - 1;
+
+	while (low <= high)
+	{
+		int mid = low + (high - low) / 2;
+		if (startVal <= dataPtr[mid])
+			high = mid - 1;
+		else if (startVal > dataPtr[mid])
+			low = mid + 1;
+	}
+
+	// low contains the index of the first value that is <= startVal
+	int first = low;
+
+	// find the last index to stop deleting
+	low = 0;
+	high = count - 1;
+	while (low <= high)
+	{
+		int mid = low + (high - low) / 2;
+
+		if (endVal < dataPtr[mid])
+			high = mid - 1;
+		else if (endVal >= dataPtr[mid])
+			low = mid + 1;
+	}
+	// low contains the index of the first value that is >= endVal
+	int last = low;
+
+	// keep track of how many elements we deleted so far
+	int numsDeleted = 0;
+	int numsToDelete = last - first;
+
+	if (numsToDelete <= 0)
+		return;
+	// using a normal for loop where index is set to start mid and looping to endMid
+	// will not work because delete shifts the indices over too
+	for (int i = 0; i < numsToDelete; ++i)
+		deletePos(first);
+}
+
+
+
+
 
 const double &Dataset::operator [](int index) const
 {
@@ -218,3 +300,27 @@ int Dataset::findPivot(int low, int high)
 	return mid;
 }
 
+int Dataset::find(double val) const
+{
+	int low = 0;
+	int high = count - 1;
+
+	while (low <= high)
+	{
+		int mid = low + (high - low) / 2;
+		// val at the mid index is the val
+		if (dataPtr[mid] == val)
+			return mid;
+
+		// val is less than the mid index
+		if (val < dataPtr[mid])
+			high = mid - 1;
+
+		// val is greater than the mid index
+		else if (val > dataPtr[mid])
+			low = mid + 1;
+	}
+
+	// return invalid index if the search concluded with no match
+	return -1;
+}
