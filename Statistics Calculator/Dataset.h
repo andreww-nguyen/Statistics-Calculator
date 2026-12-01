@@ -1,6 +1,7 @@
 #pragma once
 
 #include "OutOfBounds.h"
+#include "EmptyDataset.h"
 
 #include <iosfwd>
 #include <random>
@@ -24,6 +25,7 @@ public:
 	 * 
 	 */
 	Dataset(int size);
+
 	// Dataset(const Dataset &p_Other);
 	// Dataset(Dataset &&p_Other);
 
@@ -98,14 +100,28 @@ public:
 	const double &operator [](int index) const;
 
 private:
+	/**
+	 * @brief determines if an index is within the bounds of the array
+	 * 
+	 * @param index the index to check
+	 * 
+	 * @return a boolean statement about the validity of the index
+	 */
 	bool inBounds(int index) const;
+
+	/**
+	 * @brief checks if there are any elements in the dataset
+	 * @return a boolean statement about the state of the dataset
+	 */
+	bool isEmpty() const;
+
 	/**
 	 * @brief sorts the dataset using quick sort
 	 * 
 	 * @param low the lowest index of the given array/ subarray
 	 * @param high the highest index of the given array/ subarray
 	 */
-	void quickSort(int low, int high);
+	void sort(int low, int high);
 
 	/**
 	 * @brief sorts/ partitions the array from lowest index to highest index around the pivot

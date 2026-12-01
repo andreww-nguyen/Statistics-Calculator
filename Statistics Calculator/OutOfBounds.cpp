@@ -7,6 +7,6 @@ OutOfBounds::OutOfBounds(int index)
 std::string OutOfBounds::getMessage() const
 {
 	std::stringstream s;
-	s << "Index: [" << index << "] is out of bounds";
+	s << "Index: [" << index << "] is out of bounds\n";
 	return s.str();
 }

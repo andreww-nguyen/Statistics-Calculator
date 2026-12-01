@@ -140,12 +140,14 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Dataset.cpp" />
+    <ClCompile Include="EmptyDataset.cpp" />
     <ClCompile Include="Exception.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="OutOfBounds.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Dataset.h" />
+    <ClInclude Include="EmptyDataset.h" />
     <ClInclude Include="Exception.h" />
     <ClInclude Include="OutOfBounds.h" />
   </ItemGroup>

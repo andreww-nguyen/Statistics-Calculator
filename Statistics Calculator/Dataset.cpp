@@ -108,7 +108,7 @@ void Dataset::insertRandom(int numsToAdd)
 			dataPtr[i] = dist(gen);
 
 		// sort the array
-		quickSort(0, count - 1);
+		sort(0, count - 1);
 	}
 	else
 	{
@@ -131,12 +131,17 @@ void Dataset::insertRandom(int numsToAdd)
 			dataPtr[i] = dist(gen);
 
 		// sort the array
-		quickSort(0, count - 1);
+		sort(0, count - 1);
 	}
 }
 
 void Dataset::deletePos(int index)
 {
+	// attempt to delete on empty data set
+	if (isEmpty())
+		throw EmptyDataset();
+
+	// invalid index
 	if (!inBounds(index))
 		throw OutOfBounds(index);
 
@@ -150,6 +155,10 @@ void Dataset::deletePos(int index)
 
 void Dataset::deleteVal(double val, bool all)
 {
+	// attempt to delete on empty data set
+	if (isEmpty())
+		throw EmptyDataset();
+
 	while (true)
 	{
 		int index = find(val);
@@ -169,6 +178,10 @@ void Dataset::deleteVal(double val, bool all)
 
 void Dataset::deleteRange(double startVal, double endVal)
 {
+	// attmept to delete on empty dataset
+	if (isEmpty())
+		throw EmptyDataset();
+
 	// find the first index to start deleting from
 	int low = 0;
 	int high = count - 1;
@@ -216,6 +229,8 @@ void Dataset::deleteRange(double startVal, double endVal)
 
 
 
+
+
 const double &Dataset::operator [](int index) const
 {
 	if (!inBounds(index))
@@ -224,12 +239,17 @@ const double &Dataset::operator [](int index) const
 	return dataPtr[index];
 }
 
+bool Dataset::isEmpty() const
+{
+	return count == 0;
+}
+
 bool Dataset::inBounds(int index) const
 {
 	return index >= 0 && index < count;
 }
 
-void Dataset::quickSort(int low, int high)
+void Dataset::sort(int low, int high)
 {
 	// return when our indices have crossed
 	if (low >= high)
@@ -239,10 +259,10 @@ void Dataset::quickSort(int low, int high)
 	int finalPivot = partition(low, initialPivot, high);
 
 	// partition the left half
-	quickSort(low, finalPivot - 1);
+	sort(low, finalPivot - 1);
 
 	// partition the right half
-	quickSort(finalPivot + 1, high);
+	sort(finalPivot + 1, high);
 }
 
 int Dataset::partition(int low, int pivot, int high)
