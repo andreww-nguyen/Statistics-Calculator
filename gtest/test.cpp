@@ -283,6 +283,41 @@ TEST(DatasetTests, DeleteMultipleValueInRangeBeginning)
 	EXPECT_DOUBLE_EQ(data2[2], 15.5);
 }
 
+TEST(DatasetTests, DeleteOneValInRangeInMiddle)
+{
+	Dataset data{4};
+	data.insert(1.0);
+	data.insert(5.0);
+	data.insert(10.0);
+	data.insert(13.0);
+
+	EXPECT_EQ(data.length(), 4);
+
+	data.deleteRange(2.0, 9.0);
+	EXPECT_EQ(data.length(), 3);
+	EXPECT_DOUBLE_EQ(data[0], 1.0);
+	EXPECT_DOUBLE_EQ(data[1], 10.0);
+	EXPECT_DOUBLE_EQ(data[2], 13.0);
+}
+
+TEST(DatasetTests, DeleteMultipleValInRangeInMiddle)
+{
+	Dataset data{4};
+	data.insert(1.0);
+	data.insert(5.0);
+	data.insert(7.0);
+	data.insert(10.0);
+	data.insert(13.0);
+
+	EXPECT_EQ(data.length(), 5);
+
+	data.deleteRange(2.0, 9.0);
+	EXPECT_EQ(data.length(), 3);
+	EXPECT_DOUBLE_EQ(data[0], 1.0);
+	EXPECT_DOUBLE_EQ(data[1], 10.0);
+	EXPECT_DOUBLE_EQ(data[2], 13.0);
+}
+
 TEST(DatasetTests, DeleteOneValueAtEnd)
 {
 	Dataset data{4};
@@ -333,7 +368,7 @@ TEST(DatasetTests, DeleteMultipleValuesInRangeIncludingLast)
 
 TEST(DatasetTests, DeleteRangeIncludesVal)
 {
-	Dataset data{4};
+	Dataset data{5};
 	data.insert(1.0);
 	data.insert(3.0);
 	data.insert(5.0);
@@ -346,4 +381,24 @@ TEST(DatasetTests, DeleteRangeIncludesVal)
 	EXPECT_EQ(data.length(), 2);
 	EXPECT_DOUBLE_EQ(data[0], 1.0);
 	EXPECT_DOUBLE_EQ(data[1], 3.0);
+}
+
+TEST(DatasetTests, DeleteRangeDoesNotIncludeAnyInRange)
+{
+	Dataset data{5};
+	data.insert(1.0);
+	data.insert(3.0);
+	data.insert(5.0);
+	data.insert(5.5);
+	data.insert(6.0);
+
+	EXPECT_EQ(data.length(), 5);
+	data.deleteRange(-10.0, 0.0);
+	EXPECT_EQ(data.length(), 5);
+
+	EXPECT_DOUBLE_EQ(data[0], 1.0);
+	EXPECT_DOUBLE_EQ(data[1], 3.0);
+	EXPECT_DOUBLE_EQ(data[2], 5.0);
+	EXPECT_DOUBLE_EQ(data[3], 5.5);
+	EXPECT_DOUBLE_EQ(data[4], 6.0);
 }
