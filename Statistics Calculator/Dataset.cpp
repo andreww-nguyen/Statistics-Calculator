@@ -9,10 +9,12 @@ Dataset::Dataset(int size)
 {}
 
 Dataset::Dataset(const Dataset &other)
-	: count{0}, size{other.size}, dataPtr{new double[other.size]}
+	: count{other.count}, size{other.size}, dataPtr{new double[other.size]}
 {
 	for (int i = 0; i < other.count; ++i)
-		this->insert(other.dataPtr[i]);
+		dataPtr[i] = other.dataPtr[i];
+
+	this->sort(0, count - 1);
 }
 
 Dataset::Dataset(Dataset &&other) noexcept
@@ -229,6 +231,56 @@ void Dataset::erase()
 
 
 
+
+Dataset &Dataset::operator=(const Dataset &other)
+{
+	// check for self assignment
+	if (this == &other)
+		return *this;
+
+	// copy data members
+	size = other.size;
+	count = other.count;
+
+	delete[] dataPtr;
+	dataPtr = new double[other.size];
+
+	// copy the elements
+	for (int i = 0; i < other.count; ++i)
+		dataPtr[i] = other.dataPtr[i];
+
+	this->sort(0, count - 1);
+
+	return *this;
+}
+
+Dataset &Dataset::operator=(Dataset &&other) noexcept
+{
+	// check for self assignment
+	if (this == &other)
+		return *this;
+
+	// copy data members
+	size = other.size;
+	count = other.count;
+	delete[] dataPtr;
+	dataPtr = other.dataPtr;
+
+	other.dataPtr = nullptr;
+
+	return *this;
+}
+
+
+
+
+double &Dataset::operator [](int index) 
+{
+	if (!inBounds(index))
+		throw (OutOfBounds(index));
+
+	return dataPtr[index];
+}
 
 const double &Dataset::operator [](int index) const
 {

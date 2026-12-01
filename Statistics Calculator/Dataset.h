@@ -27,6 +27,7 @@ public:
 	Dataset(int size);
 
 	Dataset(const Dataset &other);
+
 	Dataset(Dataset &&other) noexcept;
 
 	/**
@@ -102,6 +103,8 @@ public:
 	 */
 	void erase();
 
+	double &operator [](int index);
+
 	/**
 	 * @brief returns the value at the given index
 	 * 
@@ -112,6 +115,9 @@ public:
 	 * @return returns a const & to the element for reading
 	 */
 	const double &operator [](int index) const;
+
+	Dataset &operator =(const Dataset &other);
+	Dataset &operator =(Dataset &&other) noexcept;
 
 private:
 	/**
