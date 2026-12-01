@@ -2,8 +2,9 @@
 #include "../Statistics Calculator/Dataset.cpp"
 #include "../Statistics Calculator/Exception.cpp"
 #include "../Statistics Calculator/OutOfBounds.cpp"
+#include "../Statistics Calculator/EmptyDataset.cpp"
 
-TEST(DatasetTests, Constructor) 
+TEST(DatasetTests, Constructor)
 {
 	Dataset data;
 	EXPECT_EQ(data.length(), 0);
@@ -15,6 +16,47 @@ TEST(DatasetTests, SizeConstructor)
 	Dataset data{10};
 	EXPECT_EQ(data.length(), 0);
 	EXPECT_EQ(data.capacity(), 10);
+}
+
+TEST(DatasetTests, CopyConstructorMakesDeepCopy)
+{
+	Dataset data;
+	data.insert(5.0);
+	data.insert(3.0);
+	data.insert(-10);
+	EXPECT_EQ(data.length(), 3);
+	EXPECT_EQ(data.capacity(), 4);
+
+	Dataset copy{data};
+	EXPECT_EQ(copy.length(), data.length());
+	EXPECT_EQ(copy.capacity(), data.capacity());
+
+	EXPECT_DOUBLE_EQ(copy[0], -10);
+	EXPECT_DOUBLE_EQ(copy[1], 3);
+	EXPECT_DOUBLE_EQ(copy[2], 5);
+}
+
+TEST(DatasetTests, ChangingCopyDoesNotModifyOriginal)
+{
+	Dataset data;
+	data.insert(5.0);
+	data.insert(3.0);
+	data.insert(-10);
+	EXPECT_EQ(data.length(), 3);
+	EXPECT_EQ(data.capacity(), 4);
+
+	Dataset copy{data};
+	EXPECT_EQ(copy.length(), data.length());
+	EXPECT_EQ(copy.capacity(), data.capacity());
+
+	EXPECT_DOUBLE_EQ(copy[0], -10);
+	EXPECT_DOUBLE_EQ(copy[1], 3);
+	EXPECT_DOUBLE_EQ(copy[2], 5);
+
+	copy.insert(13.0);
+	EXPECT_NE(copy.length(), data.length());
+	EXPECT_DOUBLE_EQ(copy[3], 13);
+	EXPECT_ANY_THROW(data[3]);
 }
 
 TEST(DatasetTests, InsertExpandsDataset)
@@ -84,6 +126,12 @@ TEST(DatasetTests, OperatorIndex)
 	// EXPECT_ANY_THROW(data[-1] = 5.0);
 }
 
+TEST(DatasetTests, DeleteValOnEmptyDataset)
+{
+	Dataset data;
+	EXPECT_ANY_THROW(data.deleteVal(10.0, true));
+	EXPECT_ANY_THROW(data.deleteVal(10.0, false));
+}
 TEST(DatasetTests, DeleteOneValAtBeginning)
 {
 	Dataset data{7};
@@ -219,6 +267,12 @@ TEST(DatasetTests, DeleteMultipleValAtEnd)
 	EXPECT_DOUBLE_EQ(data[3], 1.5);
 
 	EXPECT_ANY_THROW(data[4]);
+}
+
+TEST(DatasetTests, DeleteInRangeOnEmptyDataset)
+{
+	Dataset data{10};
+	EXPECT_ANY_THROW(data.deleteRange(-100, 100));
 }
 
 TEST(DatasetTests, DeleteOneValueInRangeBeginning)

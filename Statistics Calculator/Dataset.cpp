@@ -8,6 +8,19 @@ Dataset::Dataset(int size)
 	: count{0}, size{size}, dataPtr{new double[size]}
 {}
 
+Dataset::Dataset(const Dataset &other)
+	: count{0}, size{other.size}, dataPtr{new double[other.size]}
+{
+	for (int i = 0; i < other.count; ++i)
+		this->insert(other.dataPtr[i]);
+}
+
+Dataset::Dataset(Dataset &&other) noexcept
+	: count{other.count}, size{other.size}, dataPtr{other.dataPtr}
+{
+	other.dataPtr = nullptr;
+}
+
 Dataset::~Dataset()
 {
 	delete[] dataPtr;
@@ -135,24 +148,6 @@ void Dataset::insertRandom(int numsToAdd)
 	}
 }
 
-void Dataset::deletePos(int index)
-{
-	// attempt to delete on empty data set
-	if (isEmpty())
-		throw EmptyDataset();
-
-	// invalid index
-	if (!inBounds(index))
-		throw OutOfBounds(index);
-
-	--count;
-	// overwrite the position with the next index
-	// the last index will be inaccessible when we loop over
-	// because it is not considered in the count anymore
-	for (int i = index; i < count; ++i)
-		dataPtr[i] = dataPtr[i + 1];
-}
-
 void Dataset::deleteVal(double val, bool all)
 {
 	// attempt to delete on empty data set
@@ -225,6 +220,10 @@ void Dataset::deleteRange(double startVal, double endVal)
 		deletePos(first);
 }
 
+void Dataset::erase()
+{
+	return;
+}
 
 
 
@@ -318,6 +317,24 @@ int Dataset::findPivot(int low, int high)
 
 	// return the middle index, which will be used as the pivot
 	return mid;
+}
+
+void Dataset::deletePos(int index)
+{
+	// attempt to delete on empty data set
+	if (isEmpty())
+		throw EmptyDataset();
+
+	// invalid index
+	if (!inBounds(index))
+		throw OutOfBounds(index);
+
+	--count;
+	// overwrite the position with the next index
+	// the last index will be inaccessible when we loop over
+	// because it is not considered in the count anymore
+	for (int i = index; i < count; ++i)
+		dataPtr[i] = dataPtr[i + 1];
 }
 
 int Dataset::find(double val) const

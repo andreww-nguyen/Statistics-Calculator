@@ -26,8 +26,8 @@ public:
 	 */
 	Dataset(int size);
 
-	// Dataset(const Dataset &p_Other);
-	// Dataset(Dataset &&p_Other);
+	Dataset(const Dataset &other);
+	Dataset(Dataset &&other) noexcept;
 
 	/**
 	 * @brief deconstructs the object
@@ -75,6 +75,9 @@ public:
 	/**
 	 * @brief deletes one (or all) of the given value from the array
 	 * 
+	 * @pre the dataset must not be empty
+	 * @post one (or more) of the val elements are removed from the array 
+	 * 
 	 * @param val the value to delete from the array
 	 * @param all a flag depending on how many of the value to delete
 	 */
@@ -83,10 +86,21 @@ public:
 	/**
 	 * @brief deletes all values within the given range
 	 * 
+	 * @pre the dataset must not be empty
+	 * @post removes all elements that fall within startVal and endVal from the array
+	 * 
 	 * @param startVal the value that is the least in the range
 	 * @param endVal the value that is the greatest in the range
 	 */
 	void deleteRange(double startVal, double endVal);
+
+	/**
+	 * @brief deletes all elements in the dataset
+	 * 
+	 * @pre the dataset must not be empty
+	 * @post all of the elements in the 
+	 */
+	void erase();
 
 	/**
 	 * @brief returns the value at the given index
@@ -117,6 +131,8 @@ private:
 
 	/**
 	 * @brief sorts the dataset using quick sort
+	 * 
+	 * @post all elemenets in the array will be in ascending order
 	 * 
 	 * @param low the lowest index of the given array/ subarray
 	 * @param high the highest index of the given array/ subarray
@@ -167,8 +183,6 @@ private:
 	 * @return the index of the given value. returns -1 if no match was found
 	 */
 	int find(double val) const;
-
-	
 
 private:
 	int count;
