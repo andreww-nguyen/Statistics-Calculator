@@ -26,9 +26,17 @@ public:
 	 */
 	Dataset(int size);
 
+	/**
+	 * @brief
+	 * @param other 
+	 */
 	Dataset(const Dataset &other);
 
 	Dataset(Dataset &&other) noexcept;
+
+
+	Dataset& operator =(const Dataset& other);
+	Dataset& operator =(Dataset&& other) noexcept;
 
 	/**
 	 * @brief deconstructs the object
@@ -99,7 +107,7 @@ public:
 	 * @brief deletes all elements in the dataset
 	 * 
 	 * @pre the dataset must not be empty
-	 * @post all of the elements in the 
+	 * @post all of the elements in the dataset are erased. the dataset retains its capacity
 	 */
 	void erase();
 
@@ -116,8 +124,6 @@ public:
 	 */
 	const double &operator [](int index) const;
 
-	Dataset &operator =(const Dataset &other);
-	Dataset &operator =(Dataset &&other) noexcept;
 
 private:
 	/**

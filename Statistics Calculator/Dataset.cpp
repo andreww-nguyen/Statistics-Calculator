@@ -23,6 +23,45 @@ Dataset::Dataset(Dataset &&other) noexcept
 	other.dataPtr = nullptr;
 }
 
+Dataset& Dataset::operator=(const Dataset& other)
+{
+	// check for self assignment
+	if (this == &other)
+		return *this;
+
+	// copy data members
+	size = other.size;
+	count = other.count;
+
+	delete[] dataPtr;
+	dataPtr = new double[other.size];
+
+	// copy the elements
+	for (int i = 0; i < other.count; ++i)
+		dataPtr[i] = other.dataPtr[i];
+
+	this->sort(0, count - 1);
+
+	return *this;
+}
+
+Dataset& Dataset::operator=(Dataset&& other) noexcept
+{
+	// check for self assignment
+	if (this == &other)
+		return *this;
+
+	// copy data members
+	size = other.size;
+	count = other.count;
+	delete[] dataPtr;
+	dataPtr = other.dataPtr;
+
+	other.dataPtr = nullptr;
+
+	return *this;
+}
+
 Dataset::~Dataset()
 {
 	delete[] dataPtr;
@@ -216,6 +255,7 @@ void Dataset::deleteRange(double startVal, double endVal)
 
 	if (numsToDelete <= 0)
 		return;
+
 	// using a normal for loop where index is set to start mid and looping to endMid
 	// will not work because delete shifts the indices over too
 	for (int i = 0; i < numsToDelete; ++i)
@@ -224,51 +264,7 @@ void Dataset::deleteRange(double startVal, double endVal)
 
 void Dataset::erase()
 {
-	return;
-}
-
-
-
-
-
-
-Dataset &Dataset::operator=(const Dataset &other)
-{
-	// check for self assignment
-	if (this == &other)
-		return *this;
-
-	// copy data members
-	size = other.size;
-	count = other.count;
-
-	delete[] dataPtr;
-	dataPtr = new double[other.size];
-
-	// copy the elements
-	for (int i = 0; i < other.count; ++i)
-		dataPtr[i] = other.dataPtr[i];
-
-	this->sort(0, count - 1);
-
-	return *this;
-}
-
-Dataset &Dataset::operator=(Dataset &&other) noexcept
-{
-	// check for self assignment
-	if (this == &other)
-		return *this;
-
-	// copy data members
-	size = other.size;
-	count = other.count;
-	delete[] dataPtr;
-	dataPtr = other.dataPtr;
-
-	other.dataPtr = nullptr;
-
-	return *this;
+	*this = Dataset{ size };
 }
 
 

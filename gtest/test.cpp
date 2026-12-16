@@ -456,3 +456,18 @@ TEST(DatasetTests, DeleteRangeDoesNotIncludeAnyInRange)
 	EXPECT_DOUBLE_EQ(data[3], 5.5);
 	EXPECT_DOUBLE_EQ(data[4], 6.0);
 }
+
+TEST(DatasetTests, EraseKeepsCapacity)
+{
+	Dataset data{ 5 };
+	data.insert(1.0);
+	data.insert(3.0);
+	data.insert(5.0);
+	data.insert(5.5);
+	data.insert(6.0);
+	EXPECT_EQ(data.length(), 5);
+
+	data.erase();
+	EXPECT_EQ(data.length(), 0);
+	EXPECT_EQ(data.capacity(), 5);
+}
