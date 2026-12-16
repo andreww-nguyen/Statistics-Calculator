@@ -27,8 +27,10 @@ public:
 	Dataset(int size);
 
 	/**
-	 * @brief
-	 * @param other 
+	 * @brief copy constructs this dataset with another dataset
+	 * @param other the dataset to be copied
+	 * 
+	 * @post this Dataset was allocated with a new array and other's dataset is left untouched
 	 */
 	Dataset(const Dataset &other);
 
@@ -54,10 +56,29 @@ public:
 
 	/**
 	 * @brief returns the current capacity of the Dataset
-	 * 
 	 * @return the size private member
 	 */
 	int capacity() const;
+
+	/**
+	 * @brief checks if there are any elements in the dataset
+	 * @return a boolean statement about the state of the dataset
+	 */
+	bool isEmpty() const;
+
+	/**
+	 * @brief returns the first element in the dataset
+	 * 
+	 * @return the element at the front of the dataset
+	 */
+	double front() const;
+
+	/**
+	 * @brief returns the last element in the dataset
+	 *
+	 * @return the element at the back of the dataset
+	 */
+	double back() const;
 
 	/**
 	 * @brief inserts the given value into the Dataset, keeping it sorted
@@ -111,7 +132,6 @@ public:
 	 */
 	void erase();
 
-	double &operator [](int index);
 
 	/**
 	 * @brief returns the value at the given index
@@ -134,12 +154,6 @@ private:
 	 * @return a boolean statement about the validity of the index
 	 */
 	bool inBounds(int index) const;
-
-	/**
-	 * @brief checks if there are any elements in the dataset
-	 * @return a boolean statement about the state of the dataset
-	 */
-	bool isEmpty() const;
 
 	/**
 	 * @brief sorts the dataset using quick sort

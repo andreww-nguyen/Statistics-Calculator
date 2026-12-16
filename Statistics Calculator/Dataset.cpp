@@ -77,6 +77,22 @@ int Dataset::capacity() const
 	return size;
 }
 
+double Dataset::front() const
+{
+	if (isEmpty())
+		throw EmptyDataset();
+	
+	return dataPtr[0];
+}
+
+double Dataset::back() const
+{
+	if (isEmpty())
+		throw EmptyDataset();
+
+	return dataPtr[count - 1];
+}
+
 void Dataset::insert(double val)
 {
 	// create the new dataset with one element
@@ -269,14 +285,6 @@ void Dataset::erase()
 
 
 
-
-double &Dataset::operator [](int index) 
-{
-	if (!inBounds(index))
-		throw (OutOfBounds(index));
-
-	return dataPtr[index];
-}
 
 const double &Dataset::operator [](int index) const
 {

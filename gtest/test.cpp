@@ -471,3 +471,39 @@ TEST(DatasetTests, EraseKeepsCapacity)
 	EXPECT_EQ(data.length(), 0);
 	EXPECT_EQ(data.capacity(), 5);
 }
+
+TEST(DatasetTests, FrontReturnsTheFirstElement)
+{
+	Dataset data{ 5 };
+	EXPECT_ANY_THROW(data.front());
+
+	data.insert(1.0);
+	data.insert(3.0);
+	data.insert(5.0);
+	data.insert(5.5);
+	data.insert(6.0);
+	EXPECT_DOUBLE_EQ(data.front(), 1);
+}
+
+TEST(DatasetTests, BackReturnsTheLastElement)
+{
+	Dataset data{ 5 };
+	EXPECT_ANY_THROW(data.back());
+
+	data.insert(1.0);
+	data.insert(3.0);
+	data.insert(5.0);
+	data.insert(5.5);
+	data.insert(6.0);
+	EXPECT_DOUBLE_EQ(data.back(), 6);
+}
+
+TEST(DatasetTests, BackAndFrontReturnSameElementOnOneElementArray)
+{
+	Dataset data{ 5 };
+	EXPECT_ANY_THROW(data.back());
+	EXPECT_ANY_THROW(data.front());
+	data.insert(1.2);
+	EXPECT_DOUBLE_EQ(data.front(), 1.2);
+	EXPECT_DOUBLE_EQ(data.front(), data.back());
+}
