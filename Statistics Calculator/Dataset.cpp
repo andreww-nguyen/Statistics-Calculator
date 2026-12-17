@@ -77,6 +77,11 @@ int Dataset::capacity() const
 	return size;
 }
 
+bool Dataset::isEmpty() const
+{
+	return count == 0;
+}
+
 double Dataset::front() const
 {
 	if (isEmpty())
@@ -161,21 +166,29 @@ void Dataset::insert(double val)
 	}
 }
 
-void Dataset::insertRandom(int numsToAdd)
+Dataset Dataset::insertRandom(int numsToAdd, int lower_bound, int higher_bound)
 {
 	// create random number generator
 	std::random_device rd;
 	std::mt19937 gen(rd());
-	std::uniform_real_distribution<double> dist(1, 100);
+	std::uniform_real_distribution<double> dist(lower_bound, higher_bound);
+
+	// allocate enough memory for the array so we don't have to keep reallocating when inserting
+	Dataset inserted{ numsToAdd };
 
 	if (count == 0)
 	{
 		count = numsToAdd;
+		size = numsToAdd;
 		dataPtr = new double[count];
 
 		// initialize the array with random values
 		for (int i = 0; i < count; i++)
-			dataPtr[i] = dist(gen);
+		{
+			double num = dist(gen);
+			dataPtr[i] = num;
+			inserted.insert(num);
+		}
 
 		// sort the array
 		sort(0, count - 1);
@@ -187,6 +200,7 @@ void Dataset::insertRandom(int numsToAdd)
 
 		// create a new array with a size of count + numsToAdd 
 		dataPtr = new double[count + numsToAdd];
+		size += numsToAdd;
 
 		// copy the old values over
 		int i = 0;
@@ -198,11 +212,16 @@ void Dataset::insertRandom(int numsToAdd)
 		
 		// initialize the leftover indices with random values
 		for (; i < count; i++)
-			dataPtr[i] = dist(gen);
+		{
+			double num = dist(gen);
+			dataPtr[i] = num;
+			inserted.insert(num);
+		}
 
 		// sort the array
 		sort(0, count - 1);
 	}
+	return inserted;
 }
 
 void Dataset::deleteVal(double val, bool all)
@@ -228,7 +247,7 @@ void Dataset::deleteVal(double val, bool all)
 	}
 }
 
-void Dataset::deleteRange(double startVal, double endVal)
+Dataset Dataset::deleteRange(double startVal, double endVal)
 {
 	// attmept to delete on empty dataset
 	if (isEmpty())
@@ -270,21 +289,24 @@ void Dataset::deleteRange(double startVal, double endVal)
 	int numsToDelete = last - first;
 
 	if (numsToDelete <= 0)
-		return;
+		return Dataset{};
 
+	Dataset deleted;
 	// using a normal for loop where index is set to start mid and looping to endMid
 	// will not work because delete shifts the indices over too
 	for (int i = 0; i < numsToDelete; ++i)
+	{
+		deleted.insert(dataPtr[first]);
 		deletePos(first);
+	}
+
+	return deleted;
 }
 
 void Dataset::erase()
 {
 	*this = Dataset{ size };
 }
-
-
-
 
 const double &Dataset::operator [](int index) const
 {
@@ -294,10 +316,7 @@ const double &Dataset::operator [](int index) const
 	return dataPtr[index];
 }
 
-bool Dataset::isEmpty() const
-{
-	return count == 0;
-}
+
 
 bool Dataset::inBounds(int index) const
 {

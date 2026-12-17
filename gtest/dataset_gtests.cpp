@@ -59,6 +59,47 @@ TEST(DatasetTests, ChangingCopyDoesNotModifyOriginal)
 	EXPECT_ANY_THROW(data[3]);
 }
 
+TEST(DatasetTests, CopyAssignment)
+{
+	Dataset data;
+	data.insert(5.0);
+	data.insert(3.0);
+	data.insert(-10);
+
+	EXPECT_EQ(data.length(), 3);
+	EXPECT_DOUBLE_EQ(data[0], -10);
+	EXPECT_DOUBLE_EQ(data[1], 3);
+	EXPECT_DOUBLE_EQ(data[2], 5);
+
+	Dataset data2;
+	data2.insert(2.2);
+	data = data2;
+
+	EXPECT_EQ(data.length(), 1);
+	EXPECT_DOUBLE_EQ(data[0], 2.2);
+}
+
+TEST(DatasetTests, CopyAssignmentTo0ElemDataset)
+{
+	Dataset data;
+	data.insert(5.0);
+	data.insert(3.0);
+	data.insert(-10);
+
+	EXPECT_EQ(data.length(), 3);
+	EXPECT_EQ(data.capacity(), 4);
+	EXPECT_DOUBLE_EQ(data[0], -10);
+	EXPECT_DOUBLE_EQ(data[1], 3);
+	EXPECT_DOUBLE_EQ(data[2], 5);
+
+	Dataset data2{ 10 };
+	data = data2;
+
+	EXPECT_EQ(data.length(), 0);
+	EXPECT_EQ(data.capacity(), 10);
+	EXPECT_ANY_THROW(data[0]);
+}
+
 TEST(DatasetTests, InsertExpandsDataset)
 {
 	Dataset data;
@@ -110,6 +151,54 @@ TEST(DatasetTests, InsertWhenCountSmallerThanSize)
 	EXPECT_DOUBLE_EQ(data[2], 5.5);
 	EXPECT_ANY_THROW(data[3]);
 	EXPECT_ANY_THROW(data[4]);
+}
+
+TEST(DatasetTests, InsertRandomReturnsDataset)
+{
+	Dataset data;
+	Dataset inserted = data.insertRandom(2, 0, 5);
+
+	EXPECT_EQ(inserted.length(), 2);
+	EXPECT_EQ(inserted.capacity(), 2);
+
+	EXPECT_GT(inserted[0], 0);
+	EXPECT_GT(inserted[1], 0);
+
+	EXPECT_LE(inserted[0], 5);
+	EXPECT_LE(inserted[1], 5);
+}
+
+TEST(DatasetTests, InsertRandomOnEmptyDatasetExpandsOriginal)
+{
+	Dataset data;
+	EXPECT_EQ(data.length(), 0);
+	Dataset inserted = data.insertRandom(2, 0, 5);
+
+	EXPECT_EQ(data.length(), 2);
+	EXPECT_EQ(data.capacity(), 2);
+
+	EXPECT_GT(data[0], 0);
+	EXPECT_GT(data[1], 0);
+
+	EXPECT_LE(data[0], 5);
+	EXPECT_LE(data[1], 5);
+}
+
+TEST(DatasetTests, InsertRandomOnExistingDatasetSortsDataset)
+{
+	Dataset data;
+	data.insert(-2);
+	data.insert(-1);
+	EXPECT_EQ(data.length(), 2);
+	EXPECT_EQ(data.capacity(), 2);
+
+	Dataset inserted = data.insertRandom(3, -10, 10);
+
+	for (int i = 1; i < data.length(); i++)
+		EXPECT_GE(data[i], data[i - 1]);
+
+	EXPECT_EQ(data.length(), 5);
+	EXPECT_EQ(data.capacity(), 5);
 }
 
 TEST(DatasetTests, OperatorIndex)
@@ -455,6 +544,55 @@ TEST(DatasetTests, DeleteRangeDoesNotIncludeAnyInRange)
 	EXPECT_DOUBLE_EQ(data[2], 5.0);
 	EXPECT_DOUBLE_EQ(data[3], 5.5);
 	EXPECT_DOUBLE_EQ(data[4], 6.0);
+}
+
+TEST(DatasetTests, DeleteRangeReturnsEmptyDatasetWhenNoNumsInRange)
+{
+	Dataset data{ 5 };
+	data.insert(1.0);
+	data.insert(3.0);
+	data.insert(5.0);
+	data.insert(5.5);
+	data.insert(6.0);
+
+	EXPECT_EQ(data.length(), 5);
+	Dataset deleted = data.deleteRange(-10.0, 0.0);
+	EXPECT_EQ(data.length(), 5);
+	EXPECT_EQ(deleted.length(), 0);
+}
+
+TEST(DatasetTests, DeleteRangeReturnsDatasetWithOneElem)
+{
+	Dataset data{ 4 };
+	data.insert(1.0);
+	data.insert(5.0);
+	data.insert(5.5);
+	data.insert(6.0);
+
+	EXPECT_EQ(data.length(), 4);
+	Dataset deleted = data.deleteRange(5.75, 10.0);
+	EXPECT_EQ(data.length(), 3);
+	EXPECT_EQ(deleted.length(), 1);
+	EXPECT_DOUBLE_EQ(deleted[0], 6.0);
+}
+
+TEST(DatasetTests, DeleteRangeReturnsDatasetWithMultipleElems)
+{
+	Dataset data{ 4 };
+	data.insert(1.0);
+	data.insert(5.0);
+	data.insert(5.5);
+	data.insert(6.0);
+
+	EXPECT_EQ(data.length(), 4);
+	Dataset deleted = data.deleteRange(3.0, 7.0);
+	EXPECT_EQ(data.length(), 1);
+
+	EXPECT_EQ(deleted.length(), 3);
+	EXPECT_DOUBLE_EQ(deleted[0], 5);
+	EXPECT_DOUBLE_EQ(deleted[1], 5.5);
+	EXPECT_DOUBLE_EQ(deleted[2], 6);
+
 }
 
 TEST(DatasetTests, EraseKeepsCapacity)

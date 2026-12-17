@@ -115,12 +115,14 @@ public:
 	 * @brief inserts numsToAdd random values into the dataset
 	 * 
 	 * @param numsToAdd the number of values to insert
+	 * @param lower_bound the lower bound of the randomly generated elements
+	 * @param upper_bound the upper bound of the randomly generated elements
 	 * 
-	 * @pre numsToAdd must be a positive integer
+	 * @pre numsToAdd must be a positive integer, lower_bound must be smaller than upper_bound
 	 * @post increases the size of the array, then pushes all elements to the back. Once done, binary sort is done to
 	 * keep the array in ascending order
 	 */
-	void insertRandom(int numsToAdd);
+	Dataset insertRandom(int numsToAdd, int lower_bound, int upper_bound);
 
 	/**
 	 * @brief deletes one (or all) of the given value from the array
@@ -138,11 +140,12 @@ public:
 	 * 
 	 * @param startVal the value that is the least in the range
 	 * @param endVal the value that is the greatest in the range
+	 * @return a dataset with all of the elements that were deleted from this dataset
 	 * 
 	 * @pre the dataset must not be empty
 	 * @post removes all elements that fall within startVal and endVal from the array
 	 */
-	void deleteRange(double startVal, double endVal);
+	Dataset deleteRange(double startVal, double endVal);
 
 	/**
 	 * @brief deletes all elements in the dataset
