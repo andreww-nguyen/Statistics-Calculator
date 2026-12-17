@@ -1,0 +1,76 @@
+#pragma once
+#include "Dataset.h"
+
+enum class Config
+{
+	Population,
+	Sample
+};
+
+class Calculator
+{
+public:
+	/**
+	 * @brief constructor that initializes the default members
+	 */
+	Calculator();
+
+	/**
+	 * @brief sets the calculator configuration
+	 * 
+	 * @param c the new configuration to set the calculator configuration to
+	 * 
+	 * @post the calculator configuration is changed to c
+	 */
+	void setConfig(Config new_config);
+
+	/**
+	 * @brief inserts the given value into the dataset
+	 * 
+	 * @param val the value to insert into the dataset
+	 * 
+	 * @post the value is inserted into the dataset
+	 */
+	void insert(double val);
+
+	/**
+	 * @brief inserts a random number of values between lower_bound and higher_bound into the dataset
+	 * 
+	 * @param num_of_vals the number of values to insert
+	 * @param lower_bound the lowest number that can be added
+	 * @param higher_bound the highest number that can be added
+	 * @return a dataset with all of the values that were inserted
+	 * 
+	 * @pre num_of_vals must be positive
+	 * @post the dataset now includes num_of_vals randomly generated values
+	 */
+	Dataset insertRandom(int num_of_vals, double lower_bound, double higher_bound);
+
+	/**
+	 * @brief returns the first element in the dataset
+	 * 
+	 * @return the smallest value in teh dataset
+	 */
+	double min() const;
+
+	/**
+	 * @brief returns the last element in the dataset
+	 * 
+	 * @return the largest value in the dataset
+	 */
+	double max() const;
+
+	/**
+	 * @brief returns the range of the dataset
+	 * 
+	 * @return the range, which is the value obtained from subtracting the min from the max
+	 */
+	double range() const;
+
+
+
+private:
+	Dataset data;
+	Config calc_config = Config::Population;
+};
+

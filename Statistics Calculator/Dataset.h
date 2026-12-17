@@ -24,6 +24,7 @@ public:
 	 */
 	Dataset(int size);
 
+	
 	/**
 	 * @brief copy constructs this dataset with another dataset
 	 * 
@@ -117,12 +118,13 @@ public:
 	 * @param numsToAdd the number of values to insert
 	 * @param lower_bound the lower bound of the randomly generated elements
 	 * @param upper_bound the upper bound of the randomly generated elements
+	 * @return a dataset with all of the elements that were added
 	 * 
 	 * @pre numsToAdd must be a positive integer, lower_bound must be smaller than upper_bound
 	 * @post increases the size of the array, then pushes all elements to the back. Once done, binary sort is done to
 	 * keep the array in ascending order
 	 */
-	Dataset insertRandom(int numsToAdd, int lower_bound, int upper_bound);
+	Dataset insertRandom(int nums_to_add, double lower_bound, double upper_bound);
 
 	/**
 	 * @brief deletes one (or all) of the given value from the array
@@ -227,6 +229,8 @@ private:
 	 * @return the index of the given value. returns -1 if no match was found
 	 */
 	int find(double val) const;
+
+	void find();
 
 private:
 	int count;

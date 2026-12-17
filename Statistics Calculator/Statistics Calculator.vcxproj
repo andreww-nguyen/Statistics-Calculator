@@ -139,6 +139,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Calculator.cpp" />
     <ClCompile Include="Dataset.cpp" />
     <ClCompile Include="EmptyDataset.cpp" />
     <ClCompile Include="Exception.cpp" />
@@ -146,6 +147,7 @@
     <ClCompile Include="OutOfBounds.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Calculator.h" />
     <ClInclude Include="Dataset.h" />
     <ClInclude Include="EmptyDataset.h" />
     <ClInclude Include="Exception.h" />

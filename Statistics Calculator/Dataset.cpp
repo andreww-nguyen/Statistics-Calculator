@@ -166,7 +166,7 @@ void Dataset::insert(double val)
 	}
 }
 
-Dataset Dataset::insertRandom(int numsToAdd, int lower_bound, int higher_bound)
+Dataset Dataset::insertRandom(int nums_to_add, double lower_bound, double higher_bound)
 {
 	// create random number generator
 	std::random_device rd;
@@ -174,12 +174,12 @@ Dataset Dataset::insertRandom(int numsToAdd, int lower_bound, int higher_bound)
 	std::uniform_real_distribution<double> dist(lower_bound, higher_bound);
 
 	// allocate enough memory for the array so we don't have to keep reallocating when inserting
-	Dataset inserted{ numsToAdd };
+	Dataset inserted{ nums_to_add };
 
 	if (count == 0)
 	{
-		count = numsToAdd;
-		size = numsToAdd;
+		count = nums_to_add;
+		size = nums_to_add;
 		dataPtr = new double[count];
 
 		// initialize the array with random values
@@ -199,8 +199,8 @@ Dataset Dataset::insertRandom(int numsToAdd, int lower_bound, int higher_bound)
 		double *temp = dataPtr;
 
 		// create a new array with a size of count + numsToAdd 
-		dataPtr = new double[count + numsToAdd];
-		size += numsToAdd;
+		dataPtr = new double[count + nums_to_add];
+		size += nums_to_add;
 
 		// copy the old values over
 		int i = 0;
@@ -208,7 +208,7 @@ Dataset Dataset::insertRandom(int numsToAdd, int lower_bound, int higher_bound)
 			dataPtr[i] = temp[i];
 
 		// reinitialize count
-		count += numsToAdd;
+		count += nums_to_add;
 		
 		// initialize the leftover indices with random values
 		for (; i < count; i++)

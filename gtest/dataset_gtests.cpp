@@ -1,8 +1,8 @@
 #include "pch.h"
-#include "../Statistics Calculator/Dataset.cpp"
-#include "../Statistics Calculator/Exception.cpp"
-#include "../Statistics Calculator/OutOfBounds.cpp"
-#include "../Statistics Calculator/EmptyDataset.cpp"
+#include "Dataset.h"
+#include "Exception.h"
+#include "OutOfBounds.h"
+#include "EmptyDataset.h"
 
 TEST(DatasetTests, Constructor)
 {

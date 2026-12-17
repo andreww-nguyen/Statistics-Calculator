@@ -69,6 +69,7 @@
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
       <WarningLevel>Level3</WarningLevel>
+      <AdditionalIncludeDirectories>$(SolutionDir)Statistics Calculator</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -99,6 +100,7 @@
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
       <WarningLevel>Level3</WarningLevel>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <AdditionalIncludeDirectories>$(SolutionDir)Statistics Calculator</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -111,6 +113,14 @@
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\Statistics Calculator\Calculator.cpp">
+      <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(SolutionDir)Statistics Calculator</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(SolutionDir)Statistics Calculator</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\Statistics Calculator\Dataset.cpp" />
+    <ClCompile Include="..\Statistics Calculator\EmptyDataset.cpp" />
+    <ClCompile Include="..\Statistics Calculator\Exception.cpp" />
+    <ClCompile Include="..\Statistics Calculator\OutOfBounds.cpp" />
     <ClCompile Include="calculator_gtests.cpp" />
     <ClCompile Include="dataset_gtests.cpp" />
     <ClCompile Include="pch.cpp">
