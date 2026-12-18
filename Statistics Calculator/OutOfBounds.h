@@ -7,7 +7,7 @@ public:
 	OutOfBounds(int index);
 
 private:
-	std::string getMessage() const override;
+	std::string get_message() const override;
 
 private:
 	int index;

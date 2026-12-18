@@ -120,6 +120,7 @@
     <ClCompile Include="..\Statistics Calculator\Dataset.cpp" />
     <ClCompile Include="..\Statistics Calculator\EmptyDataset.cpp" />
     <ClCompile Include="..\Statistics Calculator\Exception.cpp" />
+    <ClCompile Include="..\Statistics Calculator\InsufficientData.cpp" />
     <ClCompile Include="..\Statistics Calculator\OutOfBounds.cpp" />
     <ClCompile Include="calculator_gtests.cpp" />
     <ClCompile Include="dataset_gtests.cpp" />

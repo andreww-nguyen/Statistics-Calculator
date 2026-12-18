@@ -9,6 +9,6 @@ public:
 	std::string Message() const;
 
 private:
-	virtual std::string getMessage() const = 0;
+	virtual std::string get_message() const = 0;
 };
 

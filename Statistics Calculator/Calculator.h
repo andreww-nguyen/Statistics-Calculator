@@ -1,5 +1,7 @@
 #pragma once
+
 #include "Dataset.h"
+#include "InsufficientData.h"
 
 enum class Config
 {
@@ -50,6 +52,8 @@ public:
 	 * @brief returns the first element in the dataset
 	 * 
 	 * @return the smallest value in teh dataset
+	 * 
+	 * @pre there must be at least 1 element in the dataset
 	 */
 	double min() const;
 
@@ -57,6 +61,8 @@ public:
 	 * @brief returns the last element in the dataset
 	 * 
 	 * @return the largest value in the dataset
+	 * 
+	 * @pre there must be at least 1 element in the dataset
 	 */
 	double max() const;
 
@@ -67,7 +73,39 @@ public:
 	 */
 	double range() const;
 
+	/**
+	 * @brief returns the number of elements in the dataset
+	 * 
+	 * @return the number of elements in the dataset
+	 */
+	int size() const;
 
+	/**
+	 * @brief adds all the elements together and returns the total
+	 * 
+	 * @return the sum of all the elements in the dataset
+	 */
+	double sum() const;
+
+	/**
+	 * @brief divides the sum of the elements by the size
+	 * @return the mean of the dataset
+	 * 
+	 * @pre there must be at least 1 element in the dataset
+	 */
+	double mean() const;
+
+
+private:
+	/**
+	 * @brief checks whether there is sufficient number of elements in the dataset depending on the operation.
+	 * If insufficient number of elements, throws InsufficientData object
+	 * 
+	 * @param n the number of elements needed for the calculation
+	 * 
+	 * @pre n must be a positive integer
+	 */
+	void require_at_least(int n) const;
 
 private:
 	Dataset data;

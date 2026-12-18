@@ -4,7 +4,7 @@ OutOfBounds::OutOfBounds(int index)
 	: index{index}
 {}
 
-std::string OutOfBounds::getMessage() const
+std::string OutOfBounds::get_message() const
 {
 	std::stringstream s;
 	s << "Index: [" << index << "] is out of bounds\n";

@@ -3,6 +3,6 @@
 class EmptyDataset : public Exception
 {
 private:
-	std::string getMessage() const override;
+	std::string get_message() const override;
 };
 

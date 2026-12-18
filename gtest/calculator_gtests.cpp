@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Calculator.h"
+#include "InsufficientData.h"
 
 TEST(CalculatorTests, Min)
 {
@@ -86,4 +87,71 @@ TEST(CalculatorTests, RangeThrowsOnEmptyDataset)
 {
 	Calculator calc;
 	EXPECT_ANY_THROW(calc.range());
+}
+
+TEST(CalculatorTests, Size)
+{
+	Calculator calc;
+	EXPECT_EQ(calc.size(), 0);
+
+	calc.insert(10.0);
+	EXPECT_EQ(calc.size(), 1);
+
+	calc.insertRandom(10, 5, 10);
+	EXPECT_EQ(calc.size(), 11);
+}
+
+TEST(CalculatorTests, SumsAllElements)
+{
+	Calculator calc;
+	calc.insert(1.1);
+	calc.insert(2.2);
+	calc.insert(3.3);
+
+	EXPECT_DOUBLE_EQ(calc.sum(), 6.6);
+}
+
+TEST(CalculatorTests, SumReturns0ForEmptyDataset)
+{
+	Calculator calc;
+	EXPECT_DOUBLE_EQ(calc.sum(), 0);
+}
+
+TEST(CalculatorTests, SumWithNegativeNumbers)
+{
+	Calculator calc;
+	calc.insert(10.0);
+	calc.insert(-5);
+	calc.insert(-4.5);
+	calc.insert(-0.5);
+
+	EXPECT_DOUBLE_EQ(calc.sum(), 0);
+}
+
+TEST(CalculatorTests, Mean)
+{
+	Calculator calc;
+
+	calc.insert(1.2);
+	calc.insert(3.2);
+	calc.insert(0);
+
+	EXPECT_NEAR(1.47, calc.mean(), 0.01);
+
+	Calculator calc2;
+	calc2.insert(4.667);
+	EXPECT_DOUBLE_EQ(calc2.mean(), 4.667);
+
+	Calculator calc3;
+	calc3.insert(10);
+	calc3.insert(-5);
+	calc3.insert(-4.5);
+	calc3.insert(-0.5);
+	EXPECT_DOUBLE_EQ(calc3.mean(), 0);
+}
+
+TEST(CalculatorTests, MeanThrowsOnEmptyDataset)
+{
+	Calculator calc;
+	EXPECT_ANY_THROW(calc.mean());
 }
