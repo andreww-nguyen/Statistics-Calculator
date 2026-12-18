@@ -60,6 +60,21 @@ double Calculator::mean() const
 	return sum() / size();
 }
 
+double Calculator::median() const
+{
+	require_at_least(1);
+
+	// find the middle element(s)
+	int mid = (size() + 1) / 2 - 1; // subtract 1 because of 0 indexing
+	if (size() % 2 == 0) // even elements
+	{
+		// find the average of the two middle elements
+		return (data[mid] + data[mid + 1]) / 2.0;
+	}
+
+	// median is the middle element of a dataset with odd number of elements
+	return data[mid];
+}
 
 
 

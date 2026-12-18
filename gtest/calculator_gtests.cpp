@@ -155,3 +155,58 @@ TEST(CalculatorTests, MeanThrowsOnEmptyDataset)
 	Calculator calc;
 	EXPECT_ANY_THROW(calc.mean());
 }
+
+TEST(CalculatorTests, MedianThrowsOnEmptyDataset)
+{
+	Calculator c;
+	EXPECT_ANY_THROW(c.median());
+}
+
+TEST(CalculatorTests, MedianComputedCorrectlyForOddNumOfElements)
+{
+	Calculator c;
+	c.insert(1.2);
+	c.insert(5.4);
+	c.insert(3.9);
+
+	EXPECT_DOUBLE_EQ(c.median(), 3.9);
+
+	Calculator c2;
+	c2.insert(-10.5);
+	c2.insert(-1.5);
+	c2.insert(-7.5);
+
+	EXPECT_DOUBLE_EQ(c2.median(), -7.5);
+
+	Calculator c3;
+	c3.insert(-5.6);
+	c3.insert(4.2);
+	c3.insert(-0.5);
+	EXPECT_DOUBLE_EQ(c3.median(), -0.5);
+}
+
+TEST(CalculatorTests, MedianComputedCorrectlyForEvenNumOfElements)
+{
+	Calculator c;
+	c.insert(1.2);
+	c.insert(5.4);
+	c.insert(3.9);
+	c.insert(6);
+
+	EXPECT_NEAR(4.65, c.median(), 0.01);
+
+	Calculator c2;
+	c2.insert(-10.5);
+	c2.insert(-1.5);
+	c2.insert(-7.5);
+	c2.insert(-11.5);
+
+	EXPECT_NEAR(-9, c2.median(), 0.01);
+
+	Calculator c3;
+	c3.insert(-5.6);
+	c3.insert(4.2);
+	c3.insert(-2.5);
+	c3.insert(1.2);
+	EXPECT_NEAR(-0.65, c3.median(), 0.01);
+}

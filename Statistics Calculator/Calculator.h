@@ -89,11 +89,22 @@ public:
 
 	/**
 	 * @brief divides the sum of the elements by the size
+	 * 
 	 * @return the mean of the dataset
 	 * 
 	 * @pre there must be at least 1 element in the dataset
 	 */
 	double mean() const;
+
+
+	/**
+	 * @brief calculates the median of the dataset
+	 * 
+	 * @return the median of the dataset
+	 * 
+	 * @pre there must be at least 1 element in the dataset
+	 */
+	double median() const;
 
 
 private:
