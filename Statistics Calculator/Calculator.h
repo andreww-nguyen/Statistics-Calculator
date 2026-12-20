@@ -1,5 +1,6 @@
 #pragma once
 
+#include <map>
 #include "Dataset.h"
 #include "InsufficientData.h"
 
@@ -105,6 +106,13 @@ public:
 	 * @pre there must be at least 1 element in the dataset
 	 */
 	double median() const;
+
+	/**
+	 * @brief determines which element occurs the most frequently. can have more than 1 mode
+	 
+	 * @return the mode of the dataset
+	 */
+	Dataset modes() const;
 
 
 private:

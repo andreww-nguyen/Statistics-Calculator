@@ -210,3 +210,100 @@ TEST(CalculatorTests, MedianComputedCorrectlyForEvenNumOfElements)
 	c3.insert(1.2);
 	EXPECT_NEAR(-0.65, c3.median(), 0.01);
 }
+
+TEST(CalculatorTests, NoModeOnEmptyDataset)
+{
+	Calculator c;
+	Dataset modes = c.modes();
+
+	EXPECT_TRUE(modes.isEmpty());
+}
+
+TEST(CalculatorTests, OneModeAtBeginning)
+{
+	Calculator c;
+	c.insert(1.2);
+	c.insert(1.2);
+	c.insert(3.2);
+	c.insert(5.2);
+
+	Dataset modes = c.modes();
+	EXPECT_EQ(modes.length(), 1);
+	EXPECT_DOUBLE_EQ(modes[0], 1.2);
+
+	Calculator c2;
+	c2.insert(1.1);
+	Dataset modes2 = c2.modes();
+	EXPECT_DOUBLE_EQ(modes2[0], 1.1);
+	EXPECT_EQ(modes2.length(), 1);
+}
+
+TEST(CalculatorTests, OneModeInMiddle)
+{
+	Calculator c;
+	c.insert(1.2);
+	c.insert(3.2);
+	c.insert(3.2);
+	c.insert(5.2);
+
+	Dataset modes = c.modes();
+	EXPECT_EQ(modes.length(), 1);
+	EXPECT_DOUBLE_EQ(modes[0], 3.2);
+}
+
+TEST(CalculatorTests, OneModeAtEnd)
+{
+	Calculator c;
+	c.insert(1.2);
+	c.insert(3.2);
+	c.insert(5.2);
+	c.insert(5.2);
+
+	Dataset modes = c.modes();
+	EXPECT_EQ(modes.length(), 1);
+	EXPECT_DOUBLE_EQ(modes[0], 5.2);
+}
+
+TEST(CalculatorTests, TieBetweenTwoModes)
+{
+	Calculator c;
+	c.insert(1.2);
+	c.insert(1.2);
+	c.insert(3.2);
+	c.insert(3.2);
+	c.insert(5.2);
+
+	Dataset modes = c.modes();
+	EXPECT_EQ(modes.length(), 2);
+	EXPECT_DOUBLE_EQ(modes[0], 1.2);
+	EXPECT_DOUBLE_EQ(modes[1], 3.2);
+
+	Calculator c2;
+	c2.insert(1.2);
+	c2.insert(1.2);
+	c2.insert(3.2);
+	c2.insert(5.2);
+	c2.insert(5.2);
+
+	Dataset modes2 = c2.modes();
+	EXPECT_EQ(modes2.length(), 2);
+	EXPECT_DOUBLE_EQ(modes2[0], 1.2);
+	EXPECT_DOUBLE_EQ(modes2[1], 5.2);
+}
+
+TEST(CalculatorTests, TieBetweenThreeModes)
+{
+	Calculator c;
+	c.insert(1.2);
+	c.insert(1.2);
+	c.insert(3.2);
+	c.insert(3.2);
+	c.insert(5.2);
+	c.insert(5.2);
+
+	Dataset modes = c.modes();
+	EXPECT_EQ(modes.length(), 3);
+	EXPECT_DOUBLE_EQ(modes[0], 1.2);
+	EXPECT_DOUBLE_EQ(modes[1], 3.2);
+	EXPECT_DOUBLE_EQ(modes[2], 5.2);
+}

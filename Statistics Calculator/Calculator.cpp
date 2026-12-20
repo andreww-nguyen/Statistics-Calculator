@@ -48,8 +48,8 @@ double Calculator::sum() const
 	double total = 0;
 
 	// sum all the elements together
-	for (int idx = 0; idx < size(); ++idx)
-		total += data[idx];
+	for (int i = 0; i < size(); ++i)
+		total += data[i];
 
 	return total;
 }
@@ -74,6 +74,29 @@ double Calculator::median() const
 
 	// median is the middle element of a dataset with odd number of elements
 	return data[mid];
+}
+
+Dataset Calculator::modes() const
+{
+	int highestFreq = 0;
+	std::map<double, int> freqs;
+
+	for (int i = 0; i < size(); ++i)
+	{
+		// add or increment the frequency of the element
+		int freq = ++freqs[data[i]];
+		
+		// compare the frequency with the highest frequency seen so far
+		if (freq > highestFreq)
+			highestFreq = freq;
+	}
+
+	Dataset modes;
+	for (auto it = freqs.begin(); it != freqs.end(); ++it)
+		if (it->second == highestFreq) // if the value has a freqneucy matching the highest frequency, insert into modes
+			modes.insert(it->first);
+
+	return modes;
 }
 
 
