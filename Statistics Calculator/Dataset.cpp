@@ -316,6 +316,26 @@ const double &Dataset::operator [](int index) const
 	return dataPtr[index];
 }
 
+Dataset::Iterator Dataset::begin()
+{
+	return Iterator(dataPtr);
+}
+
+Dataset::Iterator Dataset::end()
+{
+	return Iterator(dataPtr + count);
+}
+
+const double *Dataset::begin() const 
+{
+	return dataPtr;
+}
+
+const double *Dataset::end() const
+{
+	return dataPtr + count;
+}
+
 
 
 bool Dataset::inBounds(int index) const

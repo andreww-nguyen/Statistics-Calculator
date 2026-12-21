@@ -109,10 +109,19 @@ public:
 
 	/**
 	 * @brief determines which element occurs the most frequently. can have more than 1 mode
-	 
+	 *
 	 * @return the mode of the dataset
 	 */
 	Dataset modes() const;
+
+	/**
+	 * @brief finds the standard deviation of the dataset 
+	 * 
+	 * @return the standard deviation
+	 * 
+	 * @pre population std requires 1 element, sample std requires 2 elements
+	 */
+	double standard_deviation() const;
 
 
 private:

@@ -3,10 +3,106 @@
 #include "OutOfBounds.h"
 #include "EmptyDataset.h"
 
+#include <algorithm>
 #include <random>
+#include <iterator>
+#include <utility>
 
 class Dataset
 {
+public:
+	// iterator class to work with stl algorithms
+	class Iterator
+	{
+	public:
+		using iterator_category = std::random_access_iterator_tag;
+		using value_type = double;
+		using difference_type = std::ptrdiff_t;
+		using pointer = value_type *;
+		using reference = value_type &;
+
+		explicit Iterator(double *ptr = nullptr)
+			: ptr { ptr }
+		{}
+
+		Iterator &operator ++()
+		{
+			++ptr; return *this;
+		}
+
+		Iterator operator ++(int) 
+		{
+			Iterator copy { ptr };
+			++ptr;
+			return copy;
+		}
+
+		Iterator &operator --()
+		{
+			--ptr;
+			return *this;
+		}
+
+		Iterator operator --(int)
+		{
+			Iterator copy { ptr };
+			--ptr;
+			return copy;
+		}
+
+		Iterator &operator +=(difference_type d)
+		{
+			ptr += d;
+			return *this;
+		}
+
+		Iterator &operator -=(difference_type d)
+		{
+			ptr -= d;
+			return *this;
+		}
+
+		friend Iterator operator +(Iterator it, difference_type d)
+		{
+			return Iterator(it.ptr + d);
+		}
+
+		friend Iterator operator +(difference_type d, Iterator it)
+		{
+			return Iterator(d + it.ptr);
+		}
+
+		friend Iterator operator -(Iterator it, difference_type d)
+		{
+			return Iterator(it.ptr - d);
+		}
+
+		friend difference_type operator -(Iterator lhs, Iterator rhs)
+		{
+			return lhs.ptr - rhs.ptr;
+		}
+
+		auto operator <=>(const Iterator &other) const = default;
+
+		double &operator *() const
+		{
+			return *ptr;
+		}
+
+		double *operator ->() const
+		{
+			return ptr;
+		}
+
+		double &operator [](difference_type d) const
+		{
+			return *(ptr + d);
+		}
+
+	private:
+		double *ptr;
+	};
+
 public:
 	/**
 	 * @brief constructor that constructs the object with default values
@@ -168,6 +264,30 @@ public:
 	 */
 	const double &operator [](int index) const;
 
+	/**
+	 * @brief gets an iterator to the first element in the dataset
+	 * @return an iterator to the first element in teh dataset
+	 */
+	Iterator begin();
+
+	/**
+	 * @brief gets an iterator the one past the end element
+	 * @return an iterator that points to one past the end element in the dataset
+	 */
+	Iterator end();
+
+	/**
+	 * @brief gets a constant pointer to the first element in the dataset. element cannot be changed
+	 * @return a constant pointer to the first element in the dataset
+	 */
+	const double *begin() const;
+
+	/**
+	 * @brief gets a constant pointer to one past the last element in te dataset
+	 * @return a constant pointer pointing to one past the end
+	 */
+	const double *end() const;
+
 
 private:
 	/**
@@ -229,8 +349,6 @@ private:
 	 * @return the index of the given value. returns -1 if no match was found
 	 */
 	int find(double val) const;
-
-	void find();
 
 private:
 	int count;

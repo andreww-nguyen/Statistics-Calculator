@@ -99,6 +99,15 @@ Dataset Calculator::modes() const
 	return modes;
 }
 
+//double Calculator::standard_deviation() const
+//{
+//
+//	if (calc_config == Config::Population)
+//	{
+//		for (int i = 0;)
+//	}
+//}
+
 
 
 void Calculator::require_at_least(int n) const
