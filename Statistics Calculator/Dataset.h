@@ -3,8 +3,8 @@
 #include "OutOfBounds.h"
 #include "EmptyDataset.h"
 
-#include <algorithm>
 #include <random>
+#include <algorithm>
 #include <iterator>
 #include <utility>
 
@@ -120,7 +120,6 @@ public:
 	 */
 	Dataset(int size);
 
-	
 	/**
 	 * @brief copy constructs this dataset with another dataset
 	 * 
