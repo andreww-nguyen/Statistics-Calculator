@@ -1,5 +1,9 @@
 #include "Calculator.h"
 
+#include <map>
+#include <algorithm>
+#include <numeric>
+
 Calculator::Calculator()
 	: calc_config{ Config::Population }
 {}
@@ -18,7 +22,6 @@ Dataset Calculator::insertRandom(int num_of_vals, double lower_bound, double hig
 {
 	return data.insertRandom(num_of_vals, lower_bound, higher_bound);
 }
-
 
 double Calculator::min() const
 {
@@ -45,12 +48,7 @@ int Calculator::size() const
 
 double Calculator::sum() const
 {
-	double total = 0;
-
-	// sum all the elements together
-	for (int i = 0; i < size(); ++i)
-		total += data[i];
-
+	double total = std::accumulate(data.begin(), data.end(), 0.0);
 	return total;
 }
 
