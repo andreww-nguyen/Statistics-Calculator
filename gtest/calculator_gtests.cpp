@@ -2,6 +2,36 @@
 #include "Calculator.h"
 #include "InsufficientData.h"
 
+#include <iostream>
+
+TEST(CalculatorTests, GetConfiguration)
+{
+	Calculator c;
+	EXPECT_EQ(Config::Population, c.getConfig());
+}
+
+TEST(CalculatorTests, SetConfiguration)
+{
+	Calculator c;
+	c.setConfig(Config::Sample);
+
+	EXPECT_EQ(Config::Sample, c.getConfig());
+}
+
+TEST(CalculatorTests, InsertionOperatorConfig)
+{
+	Calculator c;
+	std::stringstream out;
+	out << c.getConfig();
+
+	EXPECT_EQ(out.str(), "Population\n");
+
+	c.setConfig(Config::Sample);
+	out.str("");
+	out << c.getConfig();
+	EXPECT_EQ(out.str(), "Sample\n");
+}
+
 TEST(CalculatorTests, Min)
 {
 	Calculator calc;
@@ -306,4 +336,238 @@ TEST(CalculatorTests, TieBetweenThreeModes)
 	EXPECT_DOUBLE_EQ(modes[0], 1.2);
 	EXPECT_DOUBLE_EQ(modes[1], 3.2);
 	EXPECT_DOUBLE_EQ(modes[2], 5.2);
+}
+
+TEST(CalculatorTests, VarianceThrowsOnEmptyPopulation)
+{
+	Calculator c;
+	EXPECT_ANY_THROW(c.standard_deviation());
+}
+
+TEST(CalculatorTests, VarianceWorksOnOnePopulation)
+{
+	Calculator c;
+	c.insert(1.2);
+	EXPECT_DOUBLE_EQ(0, c.standard_deviation());
+}
+
+TEST(CalculatorTests, VarianceWorksOnMultiplePopulation)
+{
+	Calculator c;
+	c.insert(1.2);
+	c.insert(5.4);
+	c.insert(10.7);
+	c.insert(13.6);
+
+	EXPECT_NEAR(22.8368, c.variance(), 0.0001);
+}
+
+TEST(CalculatorTests, VarianceThrowsOnEmptySample)
+{
+	Calculator c;
+	c.setConfig(Config::Sample);
+
+	EXPECT_ANY_THROW(c.variance());
+}
+
+TEST(CalculatorTests, VarianceThrowsOnOneSample)
+{
+	Calculator c;
+	c.setConfig(Config::Sample);
+	c.insert(1.2);
+
+	EXPECT_ANY_THROW(c.variance());
+}
+
+TEST(CalculatorTests, VarianceWorksOnMultipleSample)
+{
+	Calculator c;
+	c.setConfig(Config::Sample);
+	c.insert(1.2);
+	c.insert(2.2);
+
+	EXPECT_NEAR(0.5, c.variance(), 0.01);
+
+	Calculator c2;
+	c2.setConfig(Config::Sample);
+	c2.insert(1.2);
+	c2.insert(3.6);
+	c2.insert(7.4);
+	c2.insert(10.5);
+	c2.insert(18.3);
+
+	EXPECT_NEAR(44.525, c2.variance(), 0.001);
+}
+
+TEST(CalculatorTests, StandardDeviationThrowsOnEmptyPopulation)
+{
+	Calculator c;
+	EXPECT_ANY_THROW(c.standard_deviation());
+}
+
+TEST(CalculatorTests, StandardDeviationWorksOnOnePopulation)
+{
+	Calculator c;
+	c.insert(1.2);
+	EXPECT_DOUBLE_EQ(0, c.standard_deviation());
+}
+
+TEST(CalculatorTests, StandardDeviationWorksOnMultiplePopulation)
+{
+	Calculator c;
+	c.insert(1.2);
+	c.insert(5.4);
+	c.insert(10.7);
+	c.insert(13.6);
+
+	EXPECT_NEAR(4.7787, c.standard_deviation(), 0.0001);
+}
+
+TEST(CalculatorTests, StandardDeviationThrowsOnEmptySample)
+{
+	Calculator c;
+	c.setConfig(Config::Sample);
+	EXPECT_ANY_THROW(c.standard_deviation());
+}
+
+TEST(CalculatorTests, StandardDeviationThrowsOnOneSample)
+{
+	Calculator c;
+	c.setConfig(Config::Sample);
+	c.insert(1.2);
+	EXPECT_ANY_THROW(c.standard_deviation());
+}
+
+TEST(CalculatorTests, StandardDeviationWorksOnMultipleSample)
+{
+	Calculator c;
+	c.setConfig(Config::Sample);
+	c.insert(1.2);
+	c.insert(2.2);
+
+	EXPECT_NEAR(0.7071, c.standard_deviation(), 0.0001);
+
+	Calculator c2;
+	c2.setConfig(Config::Sample);
+	c2.insert(1.2);
+	c2.insert(3.6);
+	c2.insert(7.4);
+	c2.insert(10.5);
+	c2.insert(18.3);
+
+	EXPECT_NEAR(6.6727, c2.standard_deviation(), 0.0001);
+}
+
+TEST(CalculatorTests, MidRangeThrowsOnEmpty)
+{
+	Calculator c;
+	EXPECT_ANY_THROW(c.midrange());
+}
+
+TEST(CalculatorTests, MidRangeComputesCorrectly)
+{
+	Calculator c;
+	c.insert(1.2);
+	c.insert(3.6);
+	c.insert(7.4);
+	c.insert(10.5);
+	c.insert(18.3);
+
+	EXPECT_DOUBLE_EQ(c.midrange(), 9.75);
+	c.setConfig(Config::Sample);
+	EXPECT_DOUBLE_EQ(c.midrange(), 9.75);
+
+	Calculator c2;
+	c2.insert(1.2);
+	EXPECT_DOUBLE_EQ(c2.midrange(), 1.2);
+}
+
+TEST(CalculatorTests, QuartilesThrowsOnSizeBelowThree)
+{
+	Calculator c;
+	EXPECT_ANY_THROW(c.quartiles());
+	c.insert(1.2);
+	EXPECT_ANY_THROW(c.quartiles());
+	c.insert(5.2);
+	EXPECT_ANY_THROW(c.quartiles());
+}
+
+TEST(CalculatorTests, QuartilesComputedCorrectlyForOddSize)
+{
+	Calculator c;
+	c.insert(1);
+	c.insert(2);
+	c.insert(3);
+
+	Dataset quartiles = c.quartiles();
+	EXPECT_DOUBLE_EQ(quartiles[0], 1);
+	EXPECT_DOUBLE_EQ(quartiles[1], 3);
+
+	Calculator c2;
+	c2.insert(1);
+	c2.insert(2);
+	c2.insert(3);
+	c2.insert(4);
+	c2.insert(5);
+	Dataset quartiles2 = c2.quartiles();
+	EXPECT_DOUBLE_EQ(quartiles2[0], 1.5);
+	EXPECT_DOUBLE_EQ(quartiles2[1], 4.5);
+}
+
+TEST(CalculatorTests, QuartilesWorkWithMixOfNegativeAndPositiveOddSize)
+{
+	Calculator c;
+	c.insert(-6.5);
+	c.insert(-4.3);
+	c.insert(-1.3);
+	c.insert(6.9);
+	c.insert(19.5);
+
+	Dataset quartiles = c.quartiles();
+	EXPECT_DOUBLE_EQ(quartiles[0], -5.4);
+	EXPECT_DOUBLE_EQ(quartiles[1], 13.2);
+}
+
+TEST(CalculatorTests, QuartileWorkOnEvenSize)
+{
+	Calculator c;
+	c.insert(1.2);
+	c.insert(5.2);
+	c.insert(6.4);
+	c.insert(10.5);
+
+	Dataset quartiles = c.quartiles();
+	EXPECT_DOUBLE_EQ(quartiles[0], 3.2);
+	EXPECT_DOUBLE_EQ(quartiles[1], 8.45);
+
+	Calculator c2;
+	c2.insert(1.2);
+	c2.insert(5.2);
+	c2.insert(6.4);
+	c2.insert(10.5);
+	c2.insert(13.6);
+	c2.insert(29.5);
+
+	Dataset quartiles2 = c2.quartiles();
+	EXPECT_DOUBLE_EQ(quartiles2[0], 5.2);
+	EXPECT_DOUBLE_EQ(quartiles2[1], 13.6);
+}
+
+TEST(CalculatorTests, QuartileWorksOnMixNegativeAndPositiveEvenSize)
+{
+	Calculator c2;
+	c2.insert(-30.1);
+	c2.insert(-27.5);
+	c2.insert(-15.4);
+	c2.insert(-5.4);
+	c2.insert(1.2);
+	c2.insert(5.2);
+	c2.insert(6.4);
+	c2.insert(10.5);
+	c2.insert(13.6);
+	c2.insert(29.5);
+
+	Dataset quartiles2 = c2.quartiles();
+	EXPECT_DOUBLE_EQ(quartiles2[0], -15.4);
+	EXPECT_DOUBLE_EQ(quartiles2[1], 10.5);
 }

@@ -8,6 +8,14 @@ enum class Config
 	Population,
 	Sample
 };
+std::ostream &operator <<(std::ostream &out, const Config &c);
+
+enum class QuartileIndex
+{
+	One,
+	Two,
+	Three
+};
 
 class Calculator
 {
@@ -25,6 +33,13 @@ public:
 	 * @post the calculator configuration is changed to c
 	 */
 	void setConfig(Config new_config);
+
+	/**
+	 * @brief retrieves the current configuration of the calculator
+	 *
+	 * @return the configuration the calculator is set to
+	 */
+	Config getConfig() const;
 
 	/**
 	 * @brief inserts the given value into the dataset
@@ -122,6 +137,31 @@ public:
 	 */
 	double standard_deviation() const;
 
+	/**
+	 * @brief caluclates the variance of the dataset
+	 * 
+	 * @return the variance of the dataset
+	 * 
+	 * @pre population var requires 1 element, sample var requires 2 elements
+	 */
+	double variance() const;
+
+	/**
+	 * @brief calculates the midrange of the dataset
+	 * 
+	 * @return the midrange of the dataset
+	 * 
+	 * @pre the dataset must have at least 1 element
+	 */
+	double midrange() const;
+
+	/**
+	 * @brief calculates q1 and q3 of the dataset
+	 * 
+	 * @return a dataset containing the quartiles. [0] will contain q1 and [1] will contain q3
+	 */
+	Dataset quartiles() const;
+
 
 private:
 	/**
@@ -133,6 +173,23 @@ private:
 	 * @pre n must be a positive integer
 	 */
 	void require_at_least(int n) const;
+
+	/**
+	 * @brief find the quartile depending on the parameter passed in
+	 * 
+	 * @param q_index the quartile to find, One for Q1, Two for median, Three for Q3
+	 * @return the value corresponding to the quartile
+	 * 
+	 * @pre the median requires at least 1 element, Q1 and Q3 require at least 3 elements
+	 */
+	double find_quartile(QuartileIndex q_index) const;
+
+	/**
+	 * @brief checks if there is an even or odd number of elements in the dataset
+	 * 
+	 * @return a boolean statement regarding the number of elements in the dataset
+	 */
+	bool is_even() const;
 
 private:
 	Dataset data;

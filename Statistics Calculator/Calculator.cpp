@@ -1,8 +1,10 @@
 #include "Calculator.h"
 
+#include <iostream>
 #include <map>
 #include <algorithm>
 #include <numeric>
+#include <cmath>
 
 Calculator::Calculator()
 	: calc_config{ Config::Population }
@@ -11,6 +13,11 @@ Calculator::Calculator()
 void Calculator::setConfig(Config new_config)
 {
 	calc_config = new_config;
+}
+
+Config Calculator::getConfig() const
+{
+	return calc_config;
 }
 
 void Calculator::insert(double val)
@@ -60,18 +67,7 @@ double Calculator::mean() const
 
 double Calculator::median() const
 {
-	require_at_least(1);
-
-	// find the middle element(s)
-	int mid = (size() + 1) / 2 - 1; // subtract 1 because of 0 indexing
-	if (size() % 2 == 0) // even elements
-	{
-		// find the average of the two middle elements
-		return (data[mid] + data[mid + 1]) / 2.0;
-	}
-
-	// median is the middle element of a dataset with odd number of elements
-	return data[mid];
+	return find_quartile(QuartileIndex::Two);
 }
 
 Dataset Calculator::modes() const
@@ -97,14 +93,49 @@ Dataset Calculator::modes() const
 	return modes;
 }
 
-//double Calculator::standard_deviation() const
-//{
-//
-//	if (calc_config == Config::Population)
-//	{
-//		for (int i = 0;)
-//	}
-//}
+double Calculator::standard_deviation() const
+{
+	return sqrt(variance());
+}
+
+double Calculator::variance() const
+{
+	// verify the correct size
+	if (calc_config == Config::Population)
+		require_at_least(1);
+	else
+		require_at_least(2);
+
+	double ssd = 0; // sum of squared differences
+	double mean = this->mean();
+
+	// calculate the sum of squared differences
+	for (double val : data)
+		ssd += (val - mean) * (val - mean);
+
+	// divide by by the count depending on the configuratrion
+	if (calc_config == Config::Population)
+		return ssd / size();
+	else
+		return ssd / (size() - 1);
+}
+
+double Calculator::midrange() const
+{
+	return (min() + max()) / 2;
+}
+
+Dataset Calculator::quartiles() const
+{
+	Dataset quartiles;
+	quartiles.insert(find_quartile(QuartileIndex::One));
+	quartiles.insert(find_quartile(QuartileIndex::Three));
+
+	return quartiles;
+}
+
+
+
 
 
 
@@ -112,6 +143,73 @@ void Calculator::require_at_least(int n) const
 {
 	if (size() < n)
 		throw InsufficientData(n);
+}
+
+double Calculator::find_quartile(QuartileIndex q_index) const
+{
+	int mid = (size() + 1) / 2 - 1; // subtract 1 because of 0 indexing
+
+	switch (q_index)
+	{
+		case QuartileIndex::One: // q1 (25th percentile)
+		{
+			require_at_least(3);
+
+			Calculator left_half;
+			if (is_even())
+			{
+				for (int i = 0; i <= mid; i++) // mid corresponds to the index right before the median (floor of the median index)
+					left_half.insert(data[i]);
+			}
+			else // odd size dataset
+			{
+				for (int i = 0; i < mid; i++) // copies everything from [0] to right before median
+					left_half.insert(data[i]);
+			}
+			return left_half.find_quartile(QuartileIndex::Two); // return the median of the left half
+		}
+
+		case QuartileIndex::Two: // median (50th percentile)
+		{
+			require_at_least(1);
+			// find the middle element(s)
+			if (is_even()) // even elements
+			{
+				// find the average of the two middle elements
+				return (data[mid] + data[mid + 1]) / 2.0;
+			}
+
+			// median is the middle element of a dataset with odd number of elements
+			return data[mid];
+		}
+
+		case QuartileIndex::Three: // q3 (75th percentile)
+		{
+			require_at_least(3);
+
+			Calculator right_half;
+			for (int i = mid + 1; i < size(); ++i) // mid + 1 is the index after the median (ceiling of the median index)
+				right_half.insert(data[i]);
+
+			return right_half.find_quartile(QuartileIndex::Two); // return the median of the right half
+		}
+	}
+}
+
+bool Calculator::is_even() const
+{
+	return size() % 2 == 0;
+}
+
+std::ostream &operator <<(std::ostream &out, const Config &c)
+{
+	switch (c)
+	{
+		case Config::Population:
+			return out << "Population\n";
+		case Config::Sample:
+			return out << "Sample\n";
+	}
 }
 
 
