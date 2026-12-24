@@ -93,11 +93,6 @@ Dataset Calculator::modes() const
 	return modes;
 }
 
-double Calculator::standard_deviation() const
-{
-	return sqrt(variance());
-}
-
 double Calculator::variance() const
 {
 	// verify the correct size
@@ -106,18 +101,18 @@ double Calculator::variance() const
 	else
 		require_at_least(2);
 
-	double ssd = 0; // sum of squared differences
-	double mean = this->mean();
-
-	// calculate the sum of squared differences
-	for (double val : data)
-		ssd += (val - mean) * (val - mean);
+	double ssd = sum_of_squared_differences();
 
 	// divide by by the count depending on the configuratrion
 	if (calc_config == Config::Population)
 		return ssd / size();
 	else
 		return ssd / (size() - 1);
+}
+
+double Calculator::standard_deviation() const
+{
+	return sqrt(variance());
 }
 
 double Calculator::midrange() const
@@ -134,7 +129,75 @@ Dataset Calculator::quartiles() const
 	return quartiles;
 }
 
+double Calculator::interquartile_range() const
+{
+	double Q1 = find_quartile(QuartileIndex::One);
+	double Q3 = find_quartile(QuartileIndex::Three);
 
+	return Q3 - Q1;
+}
+
+std::set<double> Calculator::outliers() const
+{
+	double IQR = interquartile_range();
+	// use the 1.5IQR Rule
+	// x < Q1 - 1.5IQR
+	double lower_fence = find_quartile(QuartileIndex::One) - 1.5 * IQR;
+
+	// x > Q3 + 1.5IQR
+	double upper_fence = find_quartile(QuartileIndex::Three) + 1.5 * IQR;
+
+	// loop through the dataset and find any outliers
+	std::set<double> outliers;
+	for (double val : data)
+	{
+		if (val < lower_fence)
+			outliers.insert(val);
+		if (val > upper_fence)
+			outliers.insert(val);
+	}
+
+	return outliers;
+}
+
+double Calculator::sum_of_squared_differences() const
+{
+	double ssd = 0; // sum of squared differences
+	double mean = this->mean();
+
+	// calculate the sum of squared differences
+	// summation of each value subtracted by the mean
+	for (double val : data)
+		ssd += (val - mean) * (val - mean);
+
+	return ssd;
+}
+
+double Calculator::mean_absolute_deviation() const
+{
+	double mad = 0; // mean absolute deviation
+	double mean = this->mean();
+
+	// calculate the mean absolute deviation
+	// summation of the absolute value of each value subtracted by the mean
+	for (double val : data)
+		mad += std::abs(val - mean);
+
+	return mad / size();
+}
+
+double Calculator::root_mean_square() const
+{
+	require_at_least(1);
+
+	double rms = 0; // root mean square
+
+	// summation of all the elements squared
+	for (double val : data)
+		rms += val * val;
+
+	return std::sqrt(rms / size());
+}
 
 
 

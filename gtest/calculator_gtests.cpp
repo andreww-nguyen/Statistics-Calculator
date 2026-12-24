@@ -571,3 +571,113 @@ TEST(CalculatorTests, QuartileWorksOnMixNegativeAndPositiveEvenSize)
 	EXPECT_DOUBLE_EQ(quartiles2[0], -15.4);
 	EXPECT_DOUBLE_EQ(quartiles2[1], 10.5);
 }
+
+TEST(CalculatorTests, OutliersThrowsOnSizeBelow3)
+{
+	Calculator c;
+	EXPECT_ANY_THROW(c.outliers());
+
+	c.insert(1.2);
+	EXPECT_ANY_THROW(c.outliers());
+
+	c.insert(3.2);
+	EXPECT_ANY_THROW(c.outliers());
+}
+
+TEST(CalculatorTests, OutliersFoundBelowLowerFence)
+{
+	Calculator c;
+
+	c.insert(-50);
+	c.insert(-10.4);
+	c.insert(-5.4);
+	c.insert(-3.1);
+	c.insert(0.1);
+	c.insert(3.2);
+	c.insert(7.9);
+	c.insert(10.2);
+
+	std::set<double> o = c.outliers();
+	auto it = o.begin();
+	EXPECT_DOUBLE_EQ(*it, -50);
+	it++;
+	EXPECT_EQ(it, o.end());
+}
+
+TEST(CalculatorTests, OutliersFoundAboveUpperFence)
+{
+	Calculator c;
+	c.insert(-10.4);
+	c.insert(-5.4);
+	c.insert(-3.1);
+	c.insert(0.1);
+	c.insert(3.2);
+	c.insert(7.9);
+	c.insert(10.2);
+	c.insert(50);
+
+	std::set<double> o = c.outliers();
+	auto it = o.begin();
+	EXPECT_DOUBLE_EQ(*it, 50);
+	it++;
+	EXPECT_EQ(it, o.end());
+}
+
+TEST(CalculatorTests, OutliersFoundAboveAndBelowFences)
+{
+	Calculator c;
+	c.insert(-33.326);
+	c.insert(-10.4);
+	c.insert(-5.4);
+	c.insert(-3.1);
+	c.insert(0.1);
+	c.insert(3.2);
+	c.insert(7.9);
+	c.insert(10.2);
+	c.insert(34.476);
+
+	// lower fence = -33.325
+	// upper fence = 34.475
+
+	std::set<double> o = c.outliers();
+	auto it = o.begin();
+	EXPECT_DOUBLE_EQ(*it, -33.326);
+	it++;
+	EXPECT_DOUBLE_EQ(*it, 34.476);
+	it++;
+	EXPECT_EQ(it, o.end());
+}
+
+TEST(CalculatorTests, SumOfSquaresOnEmptyDatasetThrows)
+{
+	Calculator c;
+	EXPECT_ANY_THROW(c.sum_of_squared_differences());
+}
+
+TEST(CalculatorTests, SumofSquaresOfOneElementIsZero)
+{
+	Calculator c;
+	c.insert(1.2);
+	EXPECT_DOUBLE_EQ(0, c.sum_of_squared_differences());
+}
+
+TEST(CalculatorTests, SumOfSquaresOnNegativeValues)
+{
+	Calculator c;
+	c.insert(-1.4);
+	c.insert(-1.6);
+
+	EXPECT_NEAR(0.02, c.sum_of_squared_differences(), 0.001);
+}
+
+TEST(CalculatorTests, SumOfSquaresOnPositiveValues)
+{
+	Calculator c;
+	c.insert(0.1);
+	c.insert(3.2);
+	c.insert(7.9);
+	c.insert(10.2);
+	c.insert(34.476);
+
+	EXPECT_NEAR(740.869, c.sum_of_squared_differences(), 0.001);
+}

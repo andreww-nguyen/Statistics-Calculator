@@ -1,5 +1,7 @@
 #pragma once
 
+#include <set>
+
 #include "Dataset.h"
 #include "InsufficientData.h"
 
@@ -128,6 +130,16 @@ public:
 	 */
 	Dataset modes() const;
 
+
+	/**
+	 * @brief caluclates the variance of the dataset
+	 *
+	 * @return the variance of the dataset
+	 *
+	 * @pre population var requires 1 element, sample var requires 2 elements
+	 */
+	double variance() const;
+
 	/**
 	 * @brief finds the standard deviation of the dataset 
 	 * 
@@ -136,15 +148,6 @@ public:
 	 * @pre population std requires 1 element, sample std requires 2 elements
 	 */
 	double standard_deviation() const;
-
-	/**
-	 * @brief caluclates the variance of the dataset
-	 * 
-	 * @return the variance of the dataset
-	 * 
-	 * @pre population var requires 1 element, sample var requires 2 elements
-	 */
-	double variance() const;
 
 	/**
 	 * @brief calculates the midrange of the dataset
@@ -161,6 +164,47 @@ public:
 	 * @return a dataset containing the quartiles. [0] will contain q1 and [1] will contain q3
 	 */
 	Dataset quartiles() const;
+
+	/**
+	 * @brief calculates the interquartile range by subtracting Q1 from Q3
+	 * 
+	 * @return the interquartile range
+	 * 
+	 * @pre the dataset must contain at least 3 elements
+	 */
+	double interquartile_range() const;
+
+	/**
+	 * @brief uses the 1.5IQR rule to find any outliers in teh dataset
+	 * 
+	 * @return a set containing any outliers that were found
+	 * 
+	 * @pre requires at least 3 elements because we need to find the IQR
+	 */
+	std::set<double> outliers() const;
+
+	/**
+	 * @brief finds the sum of squares of the dataset
+	 * 
+	 * @return the sum of squares
+	 * 
+	 * @pre requires at least 1 element for the mean
+	 */
+	double sum_of_squared_differences() const;
+
+	/**
+	 * @brief 
+	 * @return 
+	 */
+	double mean_absolute_deviation() const;
+
+	/**
+	 * @brief 
+	 * @return 
+	 */
+	double root_mean_square() const;
+
+
 
 
 private:
