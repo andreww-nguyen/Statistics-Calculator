@@ -16,36 +16,36 @@
 TEST(CalculatorTests, ConfigDefaultIsPopulation)
 {
 	Calculator c;
-	EXPECT_EQ(Config::Population, c.getConfig());
+	EXPECT_EQ(Config::POPULATION, c.getConfig());
 }
 
 TEST(CalculatorTests, ConfigSetConfigToSampleAndBack)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
-	EXPECT_EQ(Config::Sample, c.getConfig());
-	c.setConfig(Config::Population);
-	EXPECT_EQ(Config::Population, c.getConfig());
+	c.setConfig(Config::SAMPLE);
+	EXPECT_EQ(Config::SAMPLE, c.getConfig());
+	c.setConfig(Config::POPULATION);
+	EXPECT_EQ(Config::POPULATION, c.getConfig());
 }
 
 TEST(CalculatorTests, ConfigPrintsPopulation)
 {
 	std::stringstream out;
-	out << Config::Population;
+	out << Config::POPULATION;
 	EXPECT_EQ(out.str(), "Population\n");
 }
 
 TEST(CalculatorTests, ConfigPrintsSample)
 {
 	std::stringstream out;
-	out << Config::Sample;
+	out << Config::SAMPLE;
 	EXPECT_EQ(out.str(), "Sample\n");
 }
 
 TEST(CalculatorTests, ConfigPrintingCanBeChained)
 {
 	std::stringstream out;
-	out << Config::Population << Config::Sample;
+	out << Config::POPULATION << Config::SAMPLE;
 	EXPECT_EQ(out.str(), "Population\nSample\n");
 }
 
@@ -272,7 +272,7 @@ TEST(CalculatorTests, MeanSameInBothConfigs)
 	c.insert(2.0);
 	c.insert(6.0);
 	double population = c.mean();
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	EXPECT_DOUBLE_EQ(c.mean(), population);
 }
 
@@ -488,14 +488,14 @@ TEST(CalculatorTests, VariancePopulationDecimals)
 TEST(CalculatorTests, VarianceSampleThrowsOnEmpty)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	EXPECT_THROW(c.variance(), InsufficientData);
 }
 
 TEST(CalculatorTests, VarianceSampleThrowsOnOneValue)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	c.insert(1.2);
 	EXPECT_THROW(c.variance(), InsufficientData);
 }
@@ -503,7 +503,7 @@ TEST(CalculatorTests, VarianceSampleThrowsOnOneValue)
 TEST(CalculatorTests, VarianceSampleTwoValues)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	c.insert(1.2);
 	c.insert(2.2);
 	EXPECT_NEAR(c.variance(), 0.5, 1e-9);
@@ -512,7 +512,7 @@ TEST(CalculatorTests, VarianceSampleTwoValues)
 TEST(CalculatorTests, VarianceSampleKnownDataset)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	for (double v : { 2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0 })
 		c.insert(v);
 	EXPECT_NEAR(c.variance(), 32.0 / 7.0, 1e-12);
@@ -521,7 +521,7 @@ TEST(CalculatorTests, VarianceSampleKnownDataset)
 TEST(CalculatorTests, VarianceSampleDecimals)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	for (double v : { 1.2, 3.6, 7.4, 10.5, 18.3 })
 		c.insert(v);
 	EXPECT_NEAR(c.variance(), 44.525, 1e-3);
@@ -533,7 +533,7 @@ TEST(CalculatorTests, VarianceSampleIsLargerThanPopulation)
 	for (double v : { 1.0, 2.0, 3.0, 4.0 })
 		c.insert(v);
 	double population = c.variance();
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	EXPECT_GT(c.variance(), population);
 }
 
@@ -579,7 +579,7 @@ TEST(CalculatorTests, StandardDeviationPopulationDecimals)
 TEST(CalculatorTests, StandardDeviationSampleThrowsOnEmptyAndOne)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	EXPECT_THROW(c.standard_deviation(), InsufficientData);
 	c.insert(1.2);
 	EXPECT_THROW(c.standard_deviation(), InsufficientData);
@@ -588,7 +588,7 @@ TEST(CalculatorTests, StandardDeviationSampleThrowsOnEmptyAndOne)
 TEST(CalculatorTests, StandardDeviationSampleTwoValues)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	c.insert(1.2);
 	c.insert(2.2);
 	EXPECT_NEAR(c.standard_deviation(), 0.7071, 1e-4);
@@ -597,7 +597,7 @@ TEST(CalculatorTests, StandardDeviationSampleTwoValues)
 TEST(CalculatorTests, StandardDeviationSampleDecimals)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	for (double v : { 1.2, 3.6, 7.4, 10.5, 18.3 })
 		c.insert(v);
 	EXPECT_NEAR(c.standard_deviation(), 6.6727, 1e-4);
@@ -639,7 +639,7 @@ TEST(CalculatorTests, MidrangeSameInBothConfigs)
 	Calculator c;
 	for (double v : { 1.2, 3.6, 7.4, 10.5, 18.3 })
 		c.insert(v);
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	EXPECT_DOUBLE_EQ(c.midrange(), 9.75);
 }
 
@@ -916,7 +916,7 @@ TEST(CalculatorTests, SumOfSquaresSameInBothConfigs)
 	for (double v : { 1.0, 2.0, 6.0 })
 		c.insert(v);
 	double population = c.sum_of_squared_differences();
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	EXPECT_DOUBLE_EQ(c.sum_of_squared_differences(), population);
 }
 
@@ -981,7 +981,7 @@ TEST(CalculatorTests, MeanAbsoluteDeviationSameInBothConfigs)
 	for (double v : { 2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0 })
 		c.insert(v);
 	double population = c.mean_absolute_deviation();
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	EXPECT_DOUBLE_EQ(c.mean_absolute_deviation(), population);
 }
 
@@ -1035,7 +1035,7 @@ TEST(CalculatorTests, StandardErrorMeanThrowsOnEmpty)
 TEST(CalculatorTests, StandardErrorMeanSampleThrowsOnOneValue)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	c.insert(1.0);
 	EXPECT_THROW(c.standard_error_mean(), InsufficientData);
 }
@@ -1060,7 +1060,7 @@ TEST(CalculatorTests, StandardErrorMeanSampleKnownDataset)
 {
 	// sample SD = sqrt(32/7), n = 8 -> sqrt(4/7)
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	for (double v : { 2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0 })
 		c.insert(v);
 	EXPECT_NEAR(c.standard_error_mean(), std::sqrt(4.0 / 7.0), 1e-12);
@@ -1077,7 +1077,7 @@ TEST(CalculatorTests, SkewnessThrowsOnEmpty)
 TEST(CalculatorTests, SkewnessSampleThrowsBelowThreeValues)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	c.insert(1.0);
 	EXPECT_THROW(c.skewness(), InsufficientData);
 	c.insert(2.0);
@@ -1102,7 +1102,7 @@ TEST(CalculatorTests, SkewnessPopulationIdenticalValuesThrowsUndefined)
 TEST(CalculatorTests, SkewnessSampleIdenticalValuesThrowsUndefined)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	for (int i = 0; i < 4; ++i)
 		c.insert(3.0);
 	EXPECT_THROW(c.skewness(), UndefinedResult);
@@ -1119,7 +1119,7 @@ TEST(CalculatorTests, SkewnessSymmetricDataIsZeroPopulation)
 TEST(CalculatorTests, SkewnessSymmetricDataIsZeroSample)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	for (double v : { 1.0, 2.0, 3.0, 4.0, 5.0 })
 		c.insert(v);
 	EXPECT_NEAR(c.skewness(), 0.0, 1e-12);
@@ -1136,7 +1136,7 @@ TEST(CalculatorTests, SkewnessPopulationRightSkewed)
 TEST(CalculatorTests, SkewnessSampleRightSkewed)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	for (double v : { 1.0, 2.0, 3.0, 4.0, 10.0 })
 		c.insert(v);
 	EXPECT_NEAR(c.skewness(), 1.6971, 1e-3);
@@ -1154,7 +1154,7 @@ TEST(CalculatorTests, SkewnessPopulationLeftSkewedIsNegative)
 TEST(CalculatorTests, SkewnessSampleLeftSkewedIsNegative)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	for (double v : { -10.0, -4.0, -3.0, -2.0, -1.0 })
 		c.insert(v);
 	EXPECT_NEAR(c.skewness(), -1.6971, 1e-3);
@@ -1172,7 +1172,7 @@ TEST(CalculatorTests, SkewnessPopulationReferenceDataset)
 TEST(CalculatorTests, SkewnessSampleReferenceDataset)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	for (double v : { 2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0 })
 		c.insert(v);
 	EXPECT_NEAR(c.skewness(), 0.8185, 1e-3);
@@ -1181,7 +1181,7 @@ TEST(CalculatorTests, SkewnessSampleReferenceDataset)
 TEST(CalculatorTests, SkewnessSampleAllowsExactlyThreeValues)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	c.insert(1.0);
 	c.insert(2.0);
 	c.insert(6.0);
@@ -1195,7 +1195,7 @@ TEST(CalculatorTests, SkewnessSampleDiffersFromPopulation)
 	for (double v : { 1.0, 2.0, 3.0, 4.0, 10.0 })
 		c.insert(v);
 	double population = c.skewness();
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	EXPECT_NE(c.skewness(), population);
 }
 
@@ -1213,7 +1213,7 @@ TEST(CalculatorTests, KurtosisThrowsOnEmpty)
 TEST(CalculatorTests, KurtosisSampleThrowsBelowFourValues)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	for (double v : { 1.0, 2.0, 3.0 })
 		c.insert(v);
 	EXPECT_THROW(c.kurtosis(), InsufficientData);
@@ -1222,7 +1222,7 @@ TEST(CalculatorTests, KurtosisSampleThrowsBelowFourValues)
 TEST(CalculatorTests, KurtosisSampleAllowsExactlyFourValues)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	for (double v : { 1.0, 2.0, 3.0, 10.0 })
 		c.insert(v);
 	EXPECT_NO_THROW(c.kurtosis());
@@ -1254,7 +1254,7 @@ TEST(CalculatorTests, KurtosisPopulationReferenceDataset)
 TEST(CalculatorTests, KurtosisSampleReferenceDataset)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	for (double v : { 2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0 })
 		c.insert(v);
 	EXPECT_NEAR(c.kurtosis(), 5.840625, 1e-6);
@@ -1280,7 +1280,7 @@ TEST(CalculatorTests, KurtosisExcessThrowsOnEmpty)
 TEST(CalculatorTests, KurtosisExcessSampleThrowsBelowFourValues)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	for (double v : { 1.0, 2.0, 3.0 })
 		c.insert(v);
 	EXPECT_THROW(c.kurtosis_excess(), InsufficientData);
@@ -1305,7 +1305,7 @@ TEST(CalculatorTests, KurtosisExcessPopulationReferenceDataset)
 TEST(CalculatorTests, KurtosisExcessSampleReferenceDataset)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	for (double v : { 2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0 })
 		c.insert(v);
 	EXPECT_NEAR(c.kurtosis_excess(), 0.940625, 1e-6);
@@ -1338,7 +1338,7 @@ TEST(CalculatorTests, CoefficientOfVariationThrowsOnEmpty)
 TEST(CalculatorTests, CoefficientOfVariationSampleThrowsOnOneValue)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	c.insert(5.0);
 	EXPECT_THROW(c.coefficient_of_variation(), InsufficientData);
 }
@@ -1371,7 +1371,7 @@ TEST(CalculatorTests, CoefficientOfVariationSampleReferenceDataset)
 {
 	// sqrt(32/7) / 5
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	for (double v : { 2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0 })
 		c.insert(v);
 	EXPECT_NEAR(c.coefficient_of_variation(), 0.427618, 1e-6);
@@ -1397,7 +1397,7 @@ TEST(CalculatorTests, RelativeStandardDeviationThrowsOnEmpty)
 TEST(CalculatorTests, RelativeStandardDeviationSampleThrowsOnOneValue)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	c.insert(5.0);
 	EXPECT_THROW(c.relative_standard_deviation(), InsufficientData);
 }
@@ -1421,7 +1421,7 @@ TEST(CalculatorTests, RelativeStandardDeviationPopulationReferenceDataset)
 TEST(CalculatorTests, RelativeStandardDeviationSampleReferenceDataset)
 {
 	Calculator c;
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	for (double v : { 2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0 })
 		c.insert(v);
 	EXPECT_NEAR(c.relative_standard_deviation(), 42.7618, 1e-4);
@@ -1579,7 +1579,7 @@ TEST(CalculatorTests, FrequenciesSameInBothConfigs)
 	for (double v : { 1.0, 1.0, 2.0, 3.0 })
 		c.insert(v);
 	std::map<double, int> population = c.frequencies();
-	c.setConfig(Config::Sample);
+	c.setConfig(Config::SAMPLE);
 	EXPECT_EQ(c.frequencies(), population);
 }
 
