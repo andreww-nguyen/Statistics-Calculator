@@ -1442,3 +1442,167 @@ TEST(CalculatorTests, RelativeStandardDeviationNegativeMeanIsNegative)
 		c.insert(v);
 	EXPECT_NEAR(c.relative_standard_deviation(), -40.8248, 1e-4);
 }
+
+// ======================= frequencies =======================
+
+TEST(CalculatorTests, FrequenciesEmptyDatasetGivesEmptyMap)
+{
+	Calculator c;
+	EXPECT_TRUE(c.frequencies().empty());
+}
+
+TEST(CalculatorTests, FrequenciesSingleValue)
+{
+	Calculator c;
+	c.insert(4.5);
+	std::map<double, int> f = c.frequencies();
+	ASSERT_EQ(f.size(), 1u);
+	EXPECT_EQ(f.at(4.5), 1);
+}
+
+TEST(CalculatorTests, FrequenciesAllUniqueValuesHaveCountOne)
+{
+	Calculator c;
+	for (double v : { 1.0, 2.0, 3.0 })
+		c.insert(v);
+	EXPECT_EQ(c.frequencies(), (std::map<double, int>{ { 1.0, 1 }, { 2.0, 1 }, { 3.0, 1 } }));
+}
+
+TEST(CalculatorTests, FrequenciesCountsDuplicates)
+{
+	Calculator c;
+	for (double v : { 1.0, 1.0, 2.0, 3.0, 3.0, 3.0 })
+		c.insert(v);
+	EXPECT_EQ(c.frequencies(), (std::map<double, int>{ { 1.0, 2 }, { 2.0, 1 }, { 3.0, 3 } }));
+}
+
+TEST(CalculatorTests, FrequenciesAllIdenticalValues)
+{
+	Calculator c;
+	for (int i = 0; i < 5; ++i)
+		c.insert(7.0);
+	std::map<double, int> f = c.frequencies();
+	ASSERT_EQ(f.size(), 1u);
+	EXPECT_EQ(f.at(7.0), 5);
+}
+
+TEST(CalculatorTests, FrequenciesReferenceDataset)
+{
+	Calculator c;
+	for (double v : { 2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0 })
+		c.insert(v);
+	EXPECT_EQ(c.frequencies(),
+		(std::map<double, int>{ { 2.0, 1 }, { 4.0, 3 }, { 5.0, 2 }, { 7.0, 1 }, { 9.0, 1 } }));
+}
+
+TEST(CalculatorTests, FrequenciesNegativeAndZeroValues)
+{
+	Calculator c;
+	for (double v : { -3.0, -3.0, 0.0, 0.0, 0.0, 2.0 })
+		c.insert(v);
+	EXPECT_EQ(c.frequencies(), (std::map<double, int>{ { -3.0, 2 }, { 0.0, 3 }, { 2.0, 1 } }));
+}
+
+TEST(CalculatorTests, FrequenciesDecimalValues)
+{
+	Calculator c;
+	for (double v : { 1.25, 1.25, 1.5, 3.75, 3.75, 3.75 })
+		c.insert(v);
+	std::map<double, int> f = c.frequencies();
+	ASSERT_EQ(f.size(), 3u);
+	EXPECT_EQ(f.at(1.25), 2);
+	EXPECT_EQ(f.at(1.5), 1);
+	EXPECT_EQ(f.at(3.75), 3);
+}
+
+TEST(CalculatorTests, FrequenciesKeysAreInAscendingOrder)
+{
+	Calculator c;
+	for (double v : { 9.0, 1.0, 5.0, 1.0, 7.0 })
+		c.insert(v);
+	std::vector<double> keys;
+	for (const auto &entry : c.frequencies())
+		keys.push_back(entry.first);
+	EXPECT_EQ(keys, (std::vector<double>{ 1.0, 5.0, 7.0, 9.0 }));
+}
+
+TEST(CalculatorTests, FrequenciesInsertionOrderDoesNotMatter)
+{
+	Calculator a;
+	for (double v : { 5.0, 1.0, 5.0, 3.0, 1.0, 5.0 })
+		a.insert(v);
+
+	Calculator b;
+	for (double v : { 1.0, 1.0, 3.0, 5.0, 5.0, 5.0 })
+		b.insert(v);
+
+	EXPECT_EQ(a.frequencies(), b.frequencies());
+}
+
+TEST(CalculatorTests, FrequenciesSumToSize)
+{
+	Calculator c;
+	for (double v : { 2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0 })
+		c.insert(v);
+	int total = 0;
+	for (const auto &entry : c.frequencies())
+		total += entry.second;
+	EXPECT_EQ(total, c.size());
+}
+
+TEST(CalculatorTests, FrequenciesUpdateAfterMoreInserts)
+{
+	Calculator c;
+	c.insert(1.0);
+	c.insert(1.0);
+	EXPECT_EQ(c.frequencies().at(1.0), 2);
+	c.insert(1.0);
+	c.insert(2.0);
+	std::map<double, int> f = c.frequencies();
+	EXPECT_EQ(f.at(1.0), 3);
+	EXPECT_EQ(f.at(2.0), 1);
+}
+
+TEST(CalculatorTests, FrequenciesDoNotModifyTheDataset)
+{
+	Calculator c;
+	for (double v : { 1.0, 1.0, 2.0 })
+		c.insert(v);
+	c.frequencies();
+	EXPECT_EQ(c.size(), 3);
+	EXPECT_DOUBLE_EQ(c.sum(), 4.0);
+}
+
+TEST(CalculatorTests, FrequenciesSameInBothConfigs)
+{
+	Calculator c;
+	for (double v : { 1.0, 1.0, 2.0, 3.0 })
+		c.insert(v);
+	std::map<double, int> population = c.frequencies();
+	c.setConfig(Config::Sample);
+	EXPECT_EQ(c.frequencies(), population);
+}
+
+TEST(CalculatorTests, FrequenciesHighestCountMatchesModes)
+{
+	Calculator c;
+	for (double v : { 1.0, 2.0, 2.0, 3.0, 3.0, 4.0 })
+		c.insert(v);
+
+	int highest = 0;
+	for (const auto &entry : c.frequencies())
+		highest = std::max(highest, entry.second);
+
+	Dataset modes = c.modes();
+	ASSERT_EQ(modes.length(), 2);
+	for (double m : modes)
+		EXPECT_EQ(c.frequencies().at(m), highest);
+}
+
+TEST(CalculatorTests, FrequenciesMissingValueIsNotInMap)
+{
+	Calculator c;
+	c.insert(1.0);
+	c.insert(3.0);
+	EXPECT_EQ(c.frequencies().count(2.0), 0u);
+}

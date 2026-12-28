@@ -1,7 +1,6 @@
 #include "Calculator.h"
 
 #include <iostream>
-#include <map>
 #include <algorithm>
 #include <numeric>
 #include <cmath>
@@ -55,7 +54,7 @@ int Calculator::size() const
 
 double Calculator::sum() const
 {
-	double total = std::accumulate(data.begin(), data.end(), 0.0);
+	double total { std::accumulate(data.begin(), data.end(), 0.0) };
 	return total;
 }
 
@@ -95,19 +94,15 @@ Dataset Calculator::modes() const
 
 double Calculator::variance() const
 {
-	// verify the correct size
-	if (calc_config == Config::Population)
-		require_at_least(1);
-	else
-		require_at_least(2);
-
+	require_at_least(calc_config == Config::Population ? 1 : 2);
 	double ssd = sum_of_squared_differences();
 
 	// divide by by the count depending on the configuratrion
-	if (calc_config == Config::Population)
-		return ssd / size();
-	else
-		return ssd / (size() - 1);
+	switch (calc_config)
+	{
+		case Config::Population: return ssd / size();
+		case Config::Sample: return ssd / (size() - 1);
+	}
 }
 
 double Calculator::standard_deviation() const
@@ -139,16 +134,16 @@ double Calculator::interquartile_range() const
 
 std::set<double> Calculator::outliers() const
 {
-	double Q1 = find_quartile(QuartileIndex::One);
-	double Q3 = find_quartile(QuartileIndex::Three);
-	double IQR = interquartile_range();
+	double Q1 { find_quartile(QuartileIndex::One) };
+	double Q3 { find_quartile(QuartileIndex::Three) };
+	double IQR { interquartile_range() };
 
 	// use the 1.5IQR Rule
 	// x < Q1 - 1.5IQR
-	double lower_fence = Q1 - 1.5 * IQR;
+	double lower_fence { Q1 - 1.5 * IQR };
 
 	// x > Q3 + 1.5IQR
-	double upper_fence = Q3 + 1.5 * IQR;
+	double upper_fence { Q3 + 1.5 * IQR };
 
 	// loop through the dataset and find any outliers
 	std::set<double> outliers;
@@ -209,11 +204,11 @@ double Calculator::skewness() const
 {
 	require_at_least(calc_config == Config::Population ? 1 : 3);
 
-	int n = size();
-	double mean = this->mean();
-	double standard_deviation = this->standard_deviation();
+	int n { size() };
+	double mean { this->mean() };
+	double sd { standard_deviation() };
 
-	if (standard_deviation == 0)
+	if (sd == 0)
 		throw UndefinedResult();
 
 	switch (calc_config)
@@ -225,7 +220,7 @@ double Calculator::skewness() const
 			for (double val : data)
 				summation += std::pow(val - mean, 3);
 
-			return summation / (n * std::pow(standard_deviation, 3));
+			return summation / (n * std::pow(sd, 3));
 
 		}
 
@@ -234,7 +229,7 @@ double Calculator::skewness() const
 			double summation { 0 };
 
 			for (double val : data)
-				summation += std::pow((val - mean) / standard_deviation, 3);
+				summation += std::pow((val - mean) / sd, 3);
 
 			return (static_cast<double>(n) / ((n - 1) * (n - 2))) * summation;
 		}
@@ -246,11 +241,11 @@ double Calculator::kurtosis() const
 {
 	require_at_least(calc_config == Config::Population ? 1 : 4);
 
-	int n = size();
-	double mean = this->mean();
-	double standard_deviation = this->standard_deviation();
+	int n { size() };
+	double mean { this->mean() };
+	double sd { standard_deviation() };
 
-	if (standard_deviation == 0)
+	if (sd == 0)
 		throw UndefinedResult();
 
 	switch (calc_config)
@@ -262,7 +257,7 @@ double Calculator::kurtosis() const
 			for (double val : data)
 				summation += std::pow(val - mean, 4);
 
-			return summation / (n * std::pow(standard_deviation, 4));
+			return summation / (n * std::pow(sd, 4));
 
 		}
 
@@ -271,7 +266,7 @@ double Calculator::kurtosis() const
 			double summation { 0 };
 
 			for (double val : data)
-				summation += std::pow((val - mean) / standard_deviation, 4);
+				summation += std::pow((val - mean) / sd, 4);
 
 			return ((static_cast<double>(n) * (n + 1)) / ((n - 1) * (n - 2) * (n - 3))) * summation;
 		}
@@ -306,7 +301,15 @@ double Calculator::relative_standard_deviation() const
 	return 100 * coefficient_of_variation();
 }
 
+std::map<double, int> Calculator::frequencies() const
+{
+	std::map<double, int> freqs;
 
+	for (double val : data)
+		++freqs[val];
+
+	return freqs;
+}
 
 
 void Calculator::require_at_least(int n) const
