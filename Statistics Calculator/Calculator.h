@@ -4,6 +4,7 @@
 
 #include "Dataset.h"
 #include "InsufficientData.h"
+#include "UndefinedResult.h"
 
 enum class Config
 {
@@ -204,8 +205,33 @@ public:
 	 */
 	double root_mean_square() const;
 
+	/**
+	 * @brief 
+	 * @return 
+	 */
+	double standard_error_mean() const;
 
+	/**
+	 * @brief 
+	 * @return 
+	 */
+	double skewness() const;
 
+	/**
+	 * @brief 
+	 * @return 
+	 */
+	double kurtosis() const;
+
+	/**
+	 * @brief 
+	 * @return 
+	 */
+	double kurtosis_excess() const;
+
+	double coefficient_of_variation() const;
+
+	double relative_standard_deviation() const;
 
 private:
 	/**

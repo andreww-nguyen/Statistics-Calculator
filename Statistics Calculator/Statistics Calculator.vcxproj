@@ -146,6 +146,7 @@
     <ClCompile Include="InsufficientData.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="OutOfBounds.cpp" />
+    <ClCompile Include="UndefinedResult.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Calculator.h" />
@@ -154,6 +155,7 @@
     <ClInclude Include="Exception.h" />
     <ClInclude Include="InsufficientData.h" />
     <ClInclude Include="OutOfBounds.h" />
+    <ClInclude Include="UndefinedResult.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

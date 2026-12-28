@@ -75,10 +75,10 @@ Dataset Calculator::modes() const
 	int highestFreq = 0;
 	std::map<double, int> freqs;
 
-	for (int i = 0; i < size(); ++i)
+	for (double val : data)
 	{
 		// add or increment the frequency of the element
-		int freq = ++freqs[data[i]];
+		int freq = ++freqs[val];
 		
 		// compare the frequency with the highest frequency seen so far
 		if (freq > highestFreq)
@@ -139,21 +139,22 @@ double Calculator::interquartile_range() const
 
 std::set<double> Calculator::outliers() const
 {
+	double Q1 = find_quartile(QuartileIndex::One);
+	double Q3 = find_quartile(QuartileIndex::Three);
 	double IQR = interquartile_range();
+
 	// use the 1.5IQR Rule
 	// x < Q1 - 1.5IQR
-	double lower_fence = find_quartile(QuartileIndex::One) - 1.5 * IQR;
+	double lower_fence = Q1 - 1.5 * IQR;
 
 	// x > Q3 + 1.5IQR
-	double upper_fence = find_quartile(QuartileIndex::Three) + 1.5 * IQR;
+	double upper_fence = Q3 + 1.5 * IQR;
 
 	// loop through the dataset and find any outliers
 	std::set<double> outliers;
 	for (double val : data)
 	{
-		if (val < lower_fence)
-			outliers.insert(val);
-		if (val > upper_fence)
+		if (val < lower_fence || val > upper_fence)
 			outliers.insert(val);
 	}
 
@@ -162,8 +163,8 @@ std::set<double> Calculator::outliers() const
 
 double Calculator::sum_of_squared_differences() const
 {
-	double ssd = 0; // sum of squared differences
-	double mean = this->mean();
+	double ssd { 0 }; // sum of squared differences
+	double mean { this->mean() };
 
 	// calculate the sum of squared differences
 	// summation of each value subtracted by the mean
@@ -175,8 +176,8 @@ double Calculator::sum_of_squared_differences() const
 
 double Calculator::mean_absolute_deviation() const
 {
-	double mad = 0; // mean absolute deviation
-	double mean = this->mean();
+	double mad { 0 }; // mean absolute deviation
+	double mean { this->mean() };
 
 	// calculate the mean absolute deviation
 	// summation of the absolute value of each value subtracted by the mean
@@ -190,13 +191,119 @@ double Calculator::root_mean_square() const
 {
 	require_at_least(1);
 
-	double rms = 0; // root mean square
+	double rms { 0 }; // root mean square
 
 	// summation of all the elements squared
 	for (double val : data)
 		rms += val * val;
 
 	return std::sqrt(rms / size());
+}
+
+double Calculator::standard_error_mean() const
+{
+	return standard_deviation() / std::sqrt(size());
+}
+
+double Calculator::skewness() const
+{
+	require_at_least(calc_config == Config::Population ? 1 : 3);
+
+	int n = size();
+	double mean = this->mean();
+	double standard_deviation = this->standard_deviation();
+
+	if (standard_deviation == 0)
+		throw UndefinedResult();
+
+	switch (calc_config)
+	{
+		case Config::Population: // population configuration
+		{
+			double summation { 0 };
+
+			for (double val : data)
+				summation += std::pow(val - mean, 3);
+
+			return summation / (n * std::pow(standard_deviation, 3));
+
+		}
+
+		case Config::Sample:
+		{
+			double summation { 0 };
+
+			for (double val : data)
+				summation += std::pow((val - mean) / standard_deviation, 3);
+
+			return (static_cast<double>(n) / ((n - 1) * (n - 2))) * summation;
+		}
+	}
+	return 0.0;
+}
+
+double Calculator::kurtosis() const
+{
+	require_at_least(calc_config == Config::Population ? 1 : 4);
+
+	int n = size();
+	double mean = this->mean();
+	double standard_deviation = this->standard_deviation();
+
+	if (standard_deviation == 0)
+		throw UndefinedResult();
+
+	switch (calc_config)
+	{
+		case Config::Population: // population configuration
+		{
+			double summation { 0 };
+
+			for (double val : data)
+				summation += std::pow(val - mean, 4);
+
+			return summation / (n * std::pow(standard_deviation, 4));
+
+		}
+
+		case Config::Sample:
+		{
+			double summation { 0 };
+
+			for (double val : data)
+				summation += std::pow((val - mean) / standard_deviation, 4);
+
+			return ((static_cast<double>(n) * (n + 1)) / ((n - 1) * (n - 2) * (n - 3))) * summation;
+		}
+	}
+	return 0.0;
+}
+
+double Calculator::kurtosis_excess() const
+{
+	switch (calc_config)
+	{
+		case Config::Population:
+			return kurtosis() - 3;
+
+		case Config::Sample:
+		{
+			int n = size();
+			return kurtosis() - ((3 * std::pow(n - 1, 2)) / ((n - 2) * (n - 3)));
+		}
+	}
+}
+
+double Calculator::coefficient_of_variation() const
+{
+	if (mean() == 0)
+		throw UndefinedResult();
+	return standard_deviation() / mean();
+}
+
+double Calculator::relative_standard_deviation() const
+{
+	return 100 * coefficient_of_variation();
 }
 
 
