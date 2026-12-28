@@ -6,7 +6,7 @@
 #include <cmath>
 
 Calculator::Calculator()
-	: calc_config{ Config::Population }
+	: calc_config{ Config::POPULATION }
 {}
 
 void Calculator::setConfig(Config new_config)
@@ -66,7 +66,7 @@ double Calculator::mean() const
 
 double Calculator::median() const
 {
-	return find_quartile(QuartileIndex::Two);
+	return find_quartile(QuartileIndex::TWO);
 }
 
 Dataset Calculator::modes() const
@@ -94,14 +94,14 @@ Dataset Calculator::modes() const
 
 double Calculator::variance() const
 {
-	require_at_least(calc_config == Config::Population ? 1 : 2);
+	require_at_least(calc_config == Config::POPULATION ? 1 : 2);
 	double ssd = sum_of_squared_differences();
 
 	// divide by by the count depending on the configuratrion
 	switch (calc_config)
 	{
-		case Config::Population: return ssd / size();
-		case Config::Sample: return ssd / (size() - 1);
+		case Config::POPULATION: return ssd / size();
+		case Config::SAMPLE: return ssd / (size() - 1);
 	}
 }
 
@@ -118,24 +118,24 @@ double Calculator::midrange() const
 Dataset Calculator::quartiles() const
 {
 	Dataset quartiles;
-	quartiles.insert(find_quartile(QuartileIndex::One));
-	quartiles.insert(find_quartile(QuartileIndex::Three));
+	quartiles.insert(find_quartile(QuartileIndex::ONE));
+	quartiles.insert(find_quartile(QuartileIndex::THREE));
 
 	return quartiles;
 }
 
 double Calculator::interquartile_range() const
 {
-	double Q1 = find_quartile(QuartileIndex::One);
-	double Q3 = find_quartile(QuartileIndex::Three);
+	double Q1 = find_quartile(QuartileIndex::ONE);
+	double Q3 = find_quartile(QuartileIndex::THREE);
 
 	return Q3 - Q1;
 }
 
 std::set<double> Calculator::outliers() const
 {
-	double Q1 { find_quartile(QuartileIndex::One) };
-	double Q3 { find_quartile(QuartileIndex::Three) };
+	double Q1 { find_quartile(QuartileIndex::ONE) };
+	double Q3 { find_quartile(QuartileIndex::THREE) };
 	double IQR { interquartile_range() };
 
 	// use the 1.5IQR Rule
@@ -185,7 +185,6 @@ double Calculator::mean_absolute_deviation() const
 double Calculator::root_mean_square() const
 {
 	require_at_least(1);
-
 	double rms { 0 }; // root mean square
 
 	// summation of all the elements squared
@@ -202,7 +201,7 @@ double Calculator::standard_error_mean() const
 
 double Calculator::skewness() const
 {
-	require_at_least(calc_config == Config::Population ? 1 : 3);
+	require_at_least(calc_config == Config::POPULATION ? 1 : 3);
 
 	int n { size() };
 	double mean { this->mean() };
@@ -213,7 +212,7 @@ double Calculator::skewness() const
 
 	switch (calc_config)
 	{
-		case Config::Population: // population configuration
+		case Config::POPULATION: // population configuration
 		{
 			double summation { 0 };
 
@@ -224,7 +223,7 @@ double Calculator::skewness() const
 
 		}
 
-		case Config::Sample:
+		case Config::SAMPLE:
 		{
 			double summation { 0 };
 
@@ -239,7 +238,7 @@ double Calculator::skewness() const
 
 double Calculator::kurtosis() const
 {
-	require_at_least(calc_config == Config::Population ? 1 : 4);
+	require_at_least(calc_config == Config::POPULATION ? 1 : 4);
 
 	int n { size() };
 	double mean { this->mean() };
@@ -250,7 +249,7 @@ double Calculator::kurtosis() const
 
 	switch (calc_config)
 	{
-		case Config::Population: // population configuration
+		case Config::POPULATION: // population configuration
 		{
 			double summation { 0 };
 
@@ -261,7 +260,7 @@ double Calculator::kurtosis() const
 
 		}
 
-		case Config::Sample:
+		case Config::SAMPLE:
 		{
 			double summation { 0 };
 
@@ -278,10 +277,10 @@ double Calculator::kurtosis_excess() const
 {
 	switch (calc_config)
 	{
-		case Config::Population:
+		case Config::POPULATION:
 			return kurtosis() - 3;
 
-		case Config::Sample:
+		case Config::SAMPLE:
 		{
 			int n = size();
 			return kurtosis() - ((3 * std::pow(n - 1, 2)) / ((n - 2) * (n - 3)));
@@ -324,7 +323,7 @@ double Calculator::find_quartile(QuartileIndex q_index) const
 
 	switch (q_index)
 	{
-		case QuartileIndex::One: // q1 (25th percentile)
+		case QuartileIndex::ONE: // q1 (25th percentile)
 		{
 			require_at_least(3);
 
@@ -339,10 +338,10 @@ double Calculator::find_quartile(QuartileIndex q_index) const
 				for (int i = 0; i < mid; i++) // copies everything from [0] to right before median
 					left_half.insert(data[i]);
 			}
-			return left_half.find_quartile(QuartileIndex::Two); // return the median of the left half
+			return left_half.find_quartile(QuartileIndex::TWO); // return the median of the left half
 		}
 
-		case QuartileIndex::Two: // median (50th percentile)
+		case QuartileIndex::TWO: // median (50th percentile)
 		{
 			require_at_least(1);
 			// find the middle element(s)
@@ -356,7 +355,7 @@ double Calculator::find_quartile(QuartileIndex q_index) const
 			return data[mid];
 		}
 
-		case QuartileIndex::Three: // q3 (75th percentile)
+		case QuartileIndex::THREE: // q3 (75th percentile)
 		{
 			require_at_least(3);
 
@@ -364,7 +363,7 @@ double Calculator::find_quartile(QuartileIndex q_index) const
 			for (int i = mid + 1; i < size(); ++i) // mid + 1 is the index after the median (ceiling of the median index)
 				right_half.insert(data[i]);
 
-			return right_half.find_quartile(QuartileIndex::Two); // return the median of the right half
+			return right_half.find_quartile(QuartileIndex::TWO); // return the median of the right half
 		}
 	}
 }
@@ -378,10 +377,8 @@ std::ostream &operator <<(std::ostream &out, const Config &c)
 {
 	switch (c)
 	{
-		case Config::Population:
-			return out << "Population\n";
-		case Config::Sample:
-			return out << "Sample\n";
+		case Config::POPULATION: return out << "Population\n";
+		case Config::SAMPLE: return out << "Sample\n";
 	}
 }
 

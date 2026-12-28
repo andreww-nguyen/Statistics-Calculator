@@ -13,8 +13,8 @@
  */
 enum class Config
 {
-	Population, ///< Divide by n (the data is the whole population)
-	Sample      ///< Divide by n - 1 and use the sample formulas (the data is a sample)
+	POPULATION,
+	SAMPLE
 };
 
 /**
@@ -34,9 +34,9 @@ std::ostream &operator <<(std::ostream &out, const Config &c);
  */
 enum class QuartileIndex
 {
-	One,   // First quartile, Q1 (25th percentile)
-	Two,   // Second quartile, the median (50th percentile)
-	Three  // Third quartile, Q3 (75th percentile)
+	ONE,   // First quartile, Q1 (25th percentile)
+	TWO,   // Second quartile, the median (50th percentile)
+	THREE  // Third quartile, Q3 (75th percentile)
 };
 
 /**
@@ -391,6 +391,6 @@ private:
 	bool is_even() const;
 
 private:
-	Dataset data;                                ///< The values, kept in sorted order
-	Config calc_config = Config::Population;     ///< Population or sample formulas
+	Dataset data;
+	Config calc_config { Config::POPULATION };
 };

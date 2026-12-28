@@ -139,6 +139,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Application.cpp" />
     <ClCompile Include="Calculator.cpp" />
     <ClCompile Include="Dataset.cpp" />
     <ClCompile Include="EmptyDataset.cpp" />
@@ -149,6 +150,7 @@
     <ClCompile Include="UndefinedResult.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Application.h" />
     <ClInclude Include="Calculator.h" />
     <ClInclude Include="Dataset.h" />
     <ClInclude Include="EmptyDataset.h" />
