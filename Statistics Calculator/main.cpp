@@ -1,8 +1,14 @@
 #include <iostream>
 
+#include "Application.h"
+
 using namespace std;
+
 int main(void)
 {
-	cout << "hello world";
+	Application app;
+
+	app.run();
+
 	return 0;
 }
