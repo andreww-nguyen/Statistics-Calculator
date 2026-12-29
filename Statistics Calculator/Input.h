@@ -1,13 +1,17 @@
 #pragma once
 
-#include <iostream>
-#include <algorithm>
 #include <string>
 
-namespace Input {
+namespace Input 
+{
 
-	//PreCondition: spaces (boolean true or false)
-	//PostCondition: returns a std::string including space character(s) or without space character 
+	/**
+	 * @brief displays prompt and receives the takes the user's input
+	 * 
+	 * @param prompt the text to display to the user
+	 * @param spaces true if spaces are allowed, false if not
+	 * @return std::string including space character(s) or without space character 
+	 */
 	std::string inputString(const std::string& prompt, bool spaces);
 
 	//PreCondition: valid std::string of options
@@ -17,34 +21,6 @@ namespace Input {
 	//PreCondition: valid yes (char) or no (char)
 	//PostCondition: returns an uppercase  yes (char) or no (char) 
 	char inputChar(const std::string& prompt, char yes, char no);
-
-	//PreCondition: alphaOrDigit (boolean true or false)
-	//PostCondition: returns an alphabet or a digit character
-	/*char inputChar(const std::string& prompt, bool alphaOrDigit)
-	{
-		char input;
-		do
-		{
-			std::cout << prompt;
-			if (!(std::cin >> input))
-			{
-				std::cout << "ERROR: Invalid input. Must be a character type.\n";
-				std::cin.clear();
-				std::cin.ignore(999, '\n');
-			}
-			else if (alphaOrDigit && !isalpha(input))
-				std::cout << "ERROR: Invalid input. Must be an alphabet character.\n";
-			else if (!alphaOrDigit && !isdigit(input))
-				std::cout << "ERROR: Invalid input. Must be a digit character.\n";
-			else
-			{
-				std::cin.clear();
-				std::cin.ignore(999, '\n');
-				break;
-			}
-		} while (true);
-		return input;
-	} */
 
 	//PreCondition: NA
 	//PostCondition: returns any character
@@ -82,7 +58,4 @@ namespace Input {
 	//PostCondition: returns an integer value within range (startRannge and endRange)
 	double inputDouble(const std::string& prompt, double startRange, double endRange);
 
-	// PreCondition: prompt is passed as an argument
-	// PostCondition: returns a c-std::string date in the proper format
-	std::string inputDate(const std::string& prompt);
 }

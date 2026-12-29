@@ -1,5 +1,8 @@
 #include "Dataset.h"
 
+#include <iostream>
+#include <iomanip>
+
 Dataset::Dataset()
 	: count{0}, size{0}, dataPtr{nullptr}
 {}
@@ -455,4 +458,27 @@ int Dataset::find(double val) const
 
 	// return invalid index if the search concluded with no match
 	return -1;
+}
+
+
+std::ostream &operator <<(std::ostream &out, const Dataset &data)
+{
+	for (double val : data)
+	{
+		std::ostringstream formatted;
+		formatted << std::fixed << std::setprecision(3) << val;
+
+		std::string value = formatted.str();
+
+		value.erase(value.find_last_not_of('0') + 1, std::string::npos);
+	    
+		// Remove trailing decimal point if it's the last character
+		if (value.back() == '.') {
+			value.pop_back();
+		}
+
+		out << std::right << std::setw(9) << value;
+	}
+
+	return out;
 }

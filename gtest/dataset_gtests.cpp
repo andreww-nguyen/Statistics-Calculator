@@ -645,3 +645,53 @@ TEST(DatasetTests, BackAndFrontReturnSameElementOnOneElementArray)
 	EXPECT_DOUBLE_EQ(data.front(), 1.2);
 	EXPECT_DOUBLE_EQ(data.front(), data.back());
 }
+
+
+TEST(DatasetTests, DisplaysWholeNumbersWithoutDecimals)
+{
+	Dataset data;
+	data.insert(10);
+	data.insert(25);
+	data.insert(100);
+
+	std::ostringstream out;
+	out << data;
+
+	EXPECT_EQ(out.str(), "       10       25      100");
+}
+
+TEST(DatasetTests, HandlesEmptyDataset)
+{
+	Dataset data {};
+
+	std::ostringstream out;
+	out << data;
+
+	EXPECT_TRUE(out.str().empty());
+}
+
+TEST(DatasetTests, DisplaysDecimalsWithPrecisionThree)
+{
+	Dataset data;
+	data.insert(10.10198238);
+	data.insert(25.1927581);
+	data.insert(100.87543753);
+
+	std::ostringstream out;
+	out << data;
+
+	EXPECT_EQ(out.str(), "   10.102   25.193  100.875");
+}
+
+TEST(DatasetTests, RemovesTrailingZerosFromDecimal)
+{
+	Dataset data;
+	data.insert(10.100);
+	data.insert(25.300);
+	data.insert(100.39000);
+
+	std::ostringstream out;
+	out << data;
+
+	EXPECT_EQ(out.str(), "     10.1     25.3   100.39");
+}

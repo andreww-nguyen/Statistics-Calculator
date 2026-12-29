@@ -390,6 +390,8 @@ private:
 	 */
 	bool is_even() const;
 
+	friend std::ostream &operator <<(std::ostream &out, const Calculator &calc);
+
 private:
 	Dataset data;
 	Config calc_config { Config::POPULATION };

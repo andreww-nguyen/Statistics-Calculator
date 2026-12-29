@@ -3,17 +3,23 @@
 
 enum class AppState
 {
+	START,
 	RUNNING,
+	INSERTING,
+	DELETING,
 	CALCULATING,
-	RESULT,
 	EXIT
 };
 
 class Application
 {
+public:
+	Application();
+
+	void run();
 
 private:
 	Calculator calc;
-	AppState app_state { AppState::RUNNING };
+	AppState app_state { AppState::START };
 };
 

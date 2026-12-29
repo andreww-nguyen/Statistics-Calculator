@@ -3,6 +3,7 @@
 #include "OutOfBounds.h"
 #include "EmptyDataset.h"
 
+#include <iosfwd>
 #include <random>
 #include <algorithm>
 #include <iterator>
@@ -348,6 +349,8 @@ private:
 	 * @return the index of the given value. returns -1 if no match was found
 	 */
 	int find(double val) const;
+
+	friend std::ostream &operator <<(std::ostream &out, const Dataset &data);
 
 private:
 	int count;

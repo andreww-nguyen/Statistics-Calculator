@@ -373,6 +373,13 @@ bool Calculator::is_even() const
 	return size() % 2 == 0;
 }
 
+
+std::ostream &operator <<(std::ostream &out, const Calculator &calc)
+{
+	out << calc.data;
+	return out;
+}
+
 std::ostream &operator <<(std::ostream &out, const Config &c)
 {
 	switch (c)
