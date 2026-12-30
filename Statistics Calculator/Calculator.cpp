@@ -302,6 +302,7 @@ double Calculator::relative_standard_deviation() const
 
 std::map<double, int> Calculator::frequencies() const
 {
+	require_at_least(1);
 	std::map<double, int> freqs;
 
 	for (double val : data)

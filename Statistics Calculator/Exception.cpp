@@ -3,7 +3,7 @@
 std::string Exception::Message() const
 {
 	std::stringstream s;
-	s << "ERROR: " << this->get_message();
+	s << "\n\tERROR: " << this->get_message();
 
 	return s.str();
 }

@@ -5,6 +5,7 @@ enum class AppState
 {
 	START,
 	RUNNING,
+	CONFIGURING,
 	INSERTING,
 	DELETING,
 	CALCULATING,
@@ -13,6 +14,7 @@ enum class AppState
 
 enum class CalculatorOption
 {
+	INVALID = '\0',
 	MIN = 'A',
 	MAX,
 	RANGE,
@@ -45,12 +47,15 @@ class Application
 {
 public:
 	Application();
-
 	void run();
+
+private:
+	char displayMainMenu() const;
+	void calculate() const;
 
 private:
 	Calculator calc;
 	AppState app_state { AppState::START };
-	CalculatorOption calc_option { CalculatorOption::MIN };
+	CalculatorOption calc_option { CalculatorOption::INVALID };
 };
 

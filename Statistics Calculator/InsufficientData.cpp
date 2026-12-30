@@ -6,6 +6,6 @@ InsufficientData::InsufficientData(int n)
 std::string InsufficientData::get_message() const
 {
 	std::stringstream s;
-	s << "Insufficient data in the dataset (req. " << required_elements << "+\n";
+	s << "Insufficient data in the dataset (req. " << required_elements << "+)";
 	return s.str();
 }
