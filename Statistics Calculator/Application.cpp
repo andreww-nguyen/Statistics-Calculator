@@ -4,6 +4,7 @@
 #include "Dataset.h"
 
 #include <iostream>
+#include <iomanip>
 #include <map>
 #include <set>
 
@@ -307,10 +308,11 @@ void Application::calculate() const
 			case CalculatorOption::FREQUENCY_TABLE:
 			{
 				std::map<double, int> frequencies = calc.frequencies();
-				std::cout << "\n\tFrequency table:\n";
+				std::cout << "\n\t" << std::setw(7) << "Val" << std::setw(7) << "Freq" << std::setw(12) << "Freq(%)" ;
 
-				for (const auto &[value, frequency] : frequencies)
-					std::cout << "\t" << value << ": " << frequency << '\n';
+				for (const auto &[value, freq] : frequencies)
+					std::cout << "\n\t" << std::setw(7) << value << std::setw(7) << freq 
+					<< std::setw(10) << (freq / static_cast<double>(calc.size())) * 100 << "%";
 
 				break;
 			}
