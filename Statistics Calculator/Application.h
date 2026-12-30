@@ -51,7 +51,7 @@ public:
 
 private:
 	char displayMainMenu() const;
-	void calculate() const;
+	void calculate(CalculatorOption option, std::ostream &out) const;
 
 private:
 	Calculator calc;

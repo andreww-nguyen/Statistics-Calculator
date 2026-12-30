@@ -71,6 +71,8 @@ double Calculator::median() const
 
 Dataset Calculator::modes() const
 {
+	require_at_least(1);
+
 	int highestFreq = 0;
 	std::map<double, int> freqs;
 

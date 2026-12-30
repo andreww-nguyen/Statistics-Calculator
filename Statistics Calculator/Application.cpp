@@ -2,9 +2,12 @@
 
 #include "Input.h"
 #include "Dataset.h"
+#include "InsufficientData.h"
+#include "UndefinedResult.h"
 
 #include <iostream>
 #include <iomanip>
+#include <fstream>
 #include <map>
 #include <set>
 
@@ -14,6 +17,7 @@ Application::Application()
 
 void Application::run()
 {
+	// loop until the user chooses to exit
 	do
 	{
 		switch (app_state)
@@ -33,13 +37,13 @@ void Application::run()
 					case '1': app_state = AppState::CONFIGURING; break;
 					case '2': app_state = AppState::INSERTING; break;
 					case '3': app_state = AppState::DELETING; break;
-					default: // calculating option
+					default: // any of the calculation options
 					{
+						// change the calc_option if the user entered a valid option
 						if (option >= 'A' && option <= 'Z')
 							calc_option = static_cast<CalculatorOption>(option);
 						else
-							calc_option = CalculatorOption::INVALID;
-
+							calc_option = CalculatorOption::INVALID; // set to invalid
 						app_state = AppState::CALCULATING;
 					}
 				}
@@ -82,10 +86,11 @@ void Application::run()
 
 			case AppState::CALCULATING: // calls the proper operation
 			{
-				calculate();
+				calculate(calc_option, std::cout);
 
-				// change back to main menu/ running state
+				// change back to default states
 				app_state = AppState::RUNNING;
+				calc_option = CalculatorOption::INVALID;
 
 				std::cout << "\n\n";
 				std::system("pause");
@@ -127,11 +132,11 @@ char Application::displayMainMenu() const
 	return option;
 }
 
-void Application::calculate() const
+void Application::calculate(CalculatorOption option, std::ostream &out) const
 {
 	try
 	{
-		switch (calc_option)
+		switch (option)
 		{
 			case CalculatorOption::INVALID:
 			{
@@ -142,102 +147,102 @@ void Application::calculate() const
 			case CalculatorOption::MIN:
 			{
 				double min = calc.min();
-				std::cout << "\n\tMinimum: " << min;
+				out << "\n\tMinimum: " << min;
 				break;
 			}
 				
 			case CalculatorOption::MAX:
 			{
 				double max = calc.max();
-				std::cout << "\n\tMaximum: " << max;
+				out << "\n\tMaximum: " << max;
 				break;
 			}
 
 			case CalculatorOption::RANGE:
 			{
 				double range = calc.range();
-				std::cout << "\n\tRange: " << range;
+				out << "\n\tRange: " << range;
 				break;
 			}
 
 			case CalculatorOption::SIZE:
 			{
 				int size = calc.size();
-				std::cout << "\n\tSize: " << size;
+				out << "\n\tSize: " << size;
 				break;
 			}
 
 			case CalculatorOption::SUM:
 			{
 				double sum = calc.sum();
-				std::cout << "\n\tSum: " << sum;
+				out << "\n\tSum: " << sum;
 				break;
 			}
 
 			case CalculatorOption::MEAN:
 			{
 				double mean = calc.mean();
-				std::cout << "\n\tMean: " << mean;
+				out << "\n\tMean: " << mean;
 				break;
 			}
 
 			case CalculatorOption::MEDIAN:
 			{
 				double median = calc.median();
-				std::cout << "\n\tMedian: " << median;
+				out << "\n\tMedian: " << median;
 				break;
 			}
 
 			case CalculatorOption::MODE:
 			{
 				auto mode = calc.modes();
-				std::cout << "\n\tMode(s): " << mode;
+				out << "\n\tMode(s): " << mode;
 				break;
 			}
 
 			case CalculatorOption::STANDARD_DEVIATION:
 			{
 				double standard_deviation = calc.standard_deviation();
-				std::cout << "\n\tStandard deviation: " << standard_deviation;
+				out << "\n\tStandard deviation: " << standard_deviation;
 				break;
 			}
 
 			case CalculatorOption::VARIANCE:
 			{
 				double variance = calc.variance();
-				std::cout << "\n\tVariance: " << variance;
+				out << "\n\tVariance: " << variance;
 				break;
 			}
 
 			case CalculatorOption::MIDRANGE:
 			{
 				double midrange = calc.midrange();
-				std::cout << "\n\tMidrange: " << midrange;
+				out << "\n\tMidrange: " << midrange;
 				break;
 			}
 
 			case CalculatorOption::QUARTILES:
 			{
 				Dataset quartiles = calc.quartiles();
-				std::cout << "\n\tQ1: " << quartiles[0];
-				std::cout << "\n\tQ2: " << quartiles[1];
+				out << "\n\tQ1: " << quartiles[0];
+				out << "\n\tQ2: " << quartiles[1];
 				break;
 			}
 
 			case CalculatorOption::INTERQUARTILE_RANGE:
 			{
 				double IQR = calc.interquartile_range();
-				std::cout << "\n\tInterquartile range: " << IQR;
+				out << "\n\tInterquartile range: " << IQR;
 				break;
 			}
 
 			case CalculatorOption::OUTLIERS:
 			{
 				std::set<double> outliers = calc.outliers();
-				std::cout << "\n\tOutliers: ";
+				out << "\n\tOutliers: ";
 
 				for (double value : outliers)
-					std::cout << value << " ";
+					out << value << " ";
 
 				break;
 			}
@@ -245,83 +250,109 @@ void Application::calculate() const
 			case CalculatorOption::SUM_OF_SQUARES:
 			{
 				double sum_of_squares = calc.sum_of_squared_differences();
-				std::cout << "\n\tSum of squared differences: " << sum_of_squares;
+				out << "\n\tSum of squared differences: " << sum_of_squares;
 				break;
 			}
 
 			case CalculatorOption::MEAN_ABSOLUTE_DEVIATION:
 			{
 				double mad = calc.mean_absolute_deviation();
-				std::cout << "\n\tMean absolute deviation: " << mad;
+				out << "\n\tMean absolute deviation: " << mad;
 				break;
 			}
 
 			case CalculatorOption::ROOT_MEAN_SQUARE:
 			{
 				double rms = calc.root_mean_square();
-				std::cout << "\n\tRoot mean square: " << rms;
+				out << "\n\tRoot mean square: " << rms;
 				break;
 			}
 
 			case CalculatorOption::STANDARD_ERROR:
 			{
 				double standard_error = calc.standard_error_mean();
-				std::cout << "\n\tStandard error: " << standard_error;
+				out << "\n\tStandard error: " << standard_error;
 				break;
 			}
 
 			case CalculatorOption::SKEWNESS:
 			{
 				double skewness = calc.skewness();
-				std::cout << "\n\tSkewness: " << skewness;
+				out << "\n\tSkewness: " << skewness;
 				break;
 			}
 
 			case CalculatorOption::KURTOSIS:
 			{
 				double kurtosis = calc.kurtosis();
-				std::cout << "\n\tKurtosis: " << kurtosis;
+				out << "\n\tKurtosis: " << kurtosis;
 				break;
 			}
 
 			case CalculatorOption::KURTOSIS_EXCESS:
 			{
 				double kurtosis_excess = calc.kurtosis_excess();
-				std::cout << "\n\tKurtosis excess: " << kurtosis_excess;
+				out << "\n\tKurtosis excess: " << kurtosis_excess;
 				break;
 			}
 
 			case CalculatorOption::COEFF_OF_VARIATION:
 			{
 				double coefficient_of_variation = calc.coefficient_of_variation();
-				std::cout << "\n\tCoefficient of variation: " << coefficient_of_variation;
+				out << "\n\tCoefficient of variation: " << coefficient_of_variation;
 				break;
 			}
 
 			case CalculatorOption::RELATIVE_STANDARD_DEVIATION:
 			{
 				double relative_standard_deviation = calc.relative_standard_deviation();
-				std::cout << "\n\tRelative standard deviation: " << relative_standard_deviation;
+				out << "\n\tRelative standard deviation: " << relative_standard_deviation;
 				break;
 			}
 
 			case CalculatorOption::FREQUENCY_TABLE:
 			{
 				std::map<double, int> frequencies = calc.frequencies();
-				std::cout << "\n\t" << std::setw(7) << "Val" << std::setw(7) << "Freq" << std::setw(12) << "Freq(%)" ;
+				out << "\n\t" << std::setw(7) << "Val" << std::setw(7) << "Freq" << std::setw(12) << "Freq(%)" ;
 
+				// display the formatted table
 				for (const auto &[value, freq] : frequencies)
-					std::cout << "\n\t" << std::setw(7) << value << std::setw(7) << freq 
+					out << "\n\t" << std::setw(7) << value << std::setw(7) << freq 
 					<< std::setw(10) << (freq / static_cast<double>(calc.size())) * 100 << "%";
 
 				break;
 			}
 
 			case CalculatorOption::ALL_RESULTS:
+			{
+				// validate that we can caluculate every result
+				if (calc.size() < 3)
+					throw InsufficientData(3);
+
+				if (calc.standard_deviation() == 0)
+					throw UndefinedResult();
+
+				// print out all the results
+				out << "\n\tAll Statistical Results:\n";
+
+				for (char option = 'A'; option <= 'X'; ++option)
+					calculate(static_cast<CalculatorOption>(option), out);
+
 				break;
+			}
 
 			case CalculatorOption::TEXT_ALL_RESULTS:
+			{
+				// validate that we can caluculate every result
+				if (calc.size() < 3)
+					throw InsufficientData(3);
+
+				if (calc.standard_deviation() == 0)
+					throw UndefinedResult();
+
+				// get the file name
 				break;
+			}
 		}
 	}
 	catch (const Exception &e)
