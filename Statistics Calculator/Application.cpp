@@ -30,7 +30,7 @@ void Application::run()
 
 			case AppState::RUNNING: // displays the main menu
 			{
-				char option = displayMainMenu();
+				char option = display_main_menu();
 				switch (option)
 				{
 					case '0': app_state = AppState::EXIT; break;
@@ -53,8 +53,7 @@ void Application::run()
 
 			case AppState::CONFIGURING: // change configuration to population or sample
 			{
-				std::cout << "inside configuring now";
-
+				display_configure_menu();
 				// change back to main menu/ running state
 				app_state = AppState::RUNNING;
 
@@ -102,7 +101,7 @@ void Application::run()
 	} while (true);
 }
 
-char Application::displayMainMenu() const
+char Application::display_main_menu() const
 {
 	std::system("cls");
 	std::cout << "\n\tDescriptive Statistics Calculator Main Menu";
@@ -130,6 +129,15 @@ char Application::displayMainMenu() const
 	// retrieve the user's input
 	char option = std::toupper(Input::inputChar("\n\tOption: "));
 	return option;
+}
+
+void Application::display_configure_menu() const
+{
+	std::cout << "\n\tIn configuring now";
+	do
+	{
+
+	} while (true);
 }
 
 void Application::calculate(CalculatorOption option, std::ostream &out) const
@@ -326,8 +334,8 @@ void Application::calculate(CalculatorOption option, std::ostream &out) const
 			case CalculatorOption::ALL_RESULTS:
 			{
 				// validate that we can caluculate every result
-				if (calc.size() < 3)
-					throw InsufficientData(3);
+				if (calc.size() < 4)
+					throw InsufficientData(4);
 
 				if (calc.standard_deviation() == 0)
 					throw UndefinedResult();
@@ -343,14 +351,27 @@ void Application::calculate(CalculatorOption option, std::ostream &out) const
 
 			case CalculatorOption::TEXT_ALL_RESULTS:
 			{
-				// validate that we can caluculate every result
-				if (calc.size() < 3)
-					throw InsufficientData(3);
+				// write to a stringstream before writing to file
+				std::stringstream results;
+				calculate(CalculatorOption::ALL_RESULTS, results);
 
-				if (calc.standard_deviation() == 0)
-					throw UndefinedResult();
+				// only ask for the file name if all results were written
+				if (!results.str().empty())
+				{
+					// get the file name
+					std::string name { Input::inputString("\n\tEnter the name of the file to open/ create: ", false) };
 
-				// get the file name
+					// write to the file
+					std::ofstream file { name };
+					if (!file)
+					{
+						std::cout << "\n\tERROR: could not open " << name << " for writing.";
+						break;
+					}
+
+					file << results.str();
+					std::cout << "\n\tSuccessfully wrote all statistical results to " << name;
+				}
 				break;
 			}
 		}
