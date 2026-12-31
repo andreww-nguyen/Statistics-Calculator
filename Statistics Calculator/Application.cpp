@@ -57,6 +57,7 @@ void Application::run()
 				// change back to main menu/ running state
 				app_state = AppState::RUNNING;
 
+				std::cout << "\n";
 				std::system("pause");
 				break;
 			}
@@ -131,12 +132,52 @@ char Application::display_main_menu() const
 	return option;
 }
 
-void Application::display_configure_menu() const
+void Application::display_configure_menu()
 {
-	std::cout << "\n\tIn configuring now";
 	do
 	{
+		std::system("cls");
+		std::cout << "\n\tCurrent Configuration: " << calc.getConfig();
+		std::cout << "\n\tConfigure Dataset Menu";
+		std::cout << "\n\t" << std::string(110, 205);
+		std::cout << "\n\tA. Population";
+		std::cout << "\n\tB. Sample";
+		std::cout << "\n\t" << std::string(110, 196);
+		std::cout << "\n\tR. Return to Main Menu";
+		std::cout << "\n\t" << std::string(110, 205);
 
+		char option = toupper(Input::inputChar("\n\tOption: "));
+		switch (option)
+		{
+			case 'A':
+			{
+				std::cout << "\n\tData Set configured to Population.";
+				calc.setConfig(Config::POPULATION);
+
+				std::cout << "\n\n";
+				std::system("pause");
+				break;
+			}
+
+			case 'B':
+			{
+				std::cout << "\n\tData Set configured to Sample.";
+				calc.setConfig(Config::SAMPLE);
+
+				std::cout << "\n\n";
+				std::system("pause");
+				break;
+			}
+
+			case 'R': return;
+
+			default:
+			{
+				std::cout << "\n\tERROR: Invalid Option (" << option << ")";
+				std::cout << "\n\n";
+				std::system("pause");
+			}
+		}
 	} while (true);
 }
 
