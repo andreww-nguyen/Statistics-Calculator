@@ -64,11 +64,11 @@ void Application::run()
 
 			case AppState::INSERTING: // displays the inserting menu
 			{
-				std::cout << "inside inserting now";
-
+				display_insert_menu();
 				// change back to main menu/ running state
 				app_state = AppState::RUNNING;
 
+				std::cout << "\n";
 				std::system("pause");
 				break;
 			}
@@ -105,30 +105,34 @@ void Application::run()
 char Application::display_main_menu() const
 {
 	std::system("cls");
+	std::cout << "\n\tConfig   : " << calc.getConfig();
+	std::cout << "\n\tData set : " << calc;
+
+	std::cout << "\n";
 	std::cout << "\n\tDescriptive Statistics Calculator Main Menu";
 	std::cout << "\n\t" << std::string(110, 205);
-	std::cout << "\n\t0. Exit";
-	std::cout << "\n\t1. Configure Dataset to Sample or Population";
-	std::cout << "\n\t2. Insert sort value(s) to the Dataset";
-	std::cout << "\n\t3. Delete value(s) from the Dataset";
+	std::cout << "\n\t\t0. Exit";
+	std::cout << "\n\t\t1. Configure Dataset to Sample or Population";
+	std::cout << "\n\t\t2. Insert sort value(s) to the Dataset";
+	std::cout << "\n\t\t3. Delete value(s) from the Dataset";
 	std::cout << "\n\t" << std::string(110, 196);
-	std::cout << "\n\tA. Find Minimum                   N. Find Outliers";
-	std::cout << "\n\tB. Find Maximum                   O. Find Sum of Squares";
-	std::cout << "\n\tC. Find Range                     P. Find Mean Absolute Deviation";
-	std::cout << "\n\tD. Find Size                      Q. Find Root Mean Square";
-	std::cout << "\n\tE. Find Sum                       R. Find Standard Error of Mean";
-	std::cout << "\n\tF. Find Mean                      S. Find Skewness";
-	std::cout << "\n\tG. Find Median                    T. Find Kurtosis";
-	std::cout << "\n\tH. Find Mode(s)                   U. Find Kurtosis Excess";
-	std::cout << "\n\tI. Find Standard Deviation        V. Find Coefficient of Variation";
-	std::cout << "\n\tJ. Find Variance                  W. Find Relative Standard Deviation";
-	std::cout << "\n\tK. Find Midrange                  X. Display Frequency Table";
-	std::cout << "\n\tL. Find Quartiles                 Y. Display ALL statistical results";
-	std::cout << "\n\tM. Find Interquartile Range       Z. Output ALL statistical results to text file";
+	std::cout << "\n\t\tA. Find Minimum                   N. Find Outliers";
+	std::cout << "\n\t\tB. Find Maximum                   O. Find Sum of Squares";
+	std::cout << "\n\t\tC. Find Range                     P. Find Mean Absolute Deviation";
+	std::cout << "\n\t\tD. Find Size                      Q. Find Root Mean Square";
+	std::cout << "\n\t\tE. Find Sum                       R. Find Standard Error of Mean";
+	std::cout << "\n\t\tF. Find Mean                      S. Find Skewness";
+	std::cout << "\n\t\tG. Find Median                    T. Find Kurtosis";
+	std::cout << "\n\t\tH. Find Mode(s)                   U. Find Kurtosis Excess";
+	std::cout << "\n\t\tI. Find Standard Deviation        V. Find Coefficient of Variation";
+	std::cout << "\n\t\tJ. Find Variance                  W. Find Relative Standard Deviation";
+	std::cout << "\n\t\tK. Find Midrange                  X. Display Frequency Table";
+	std::cout << "\n\t\tL. Find Quartiles                 Y. Display ALL statistical results";
+	std::cout << "\n\t\tM. Find Interquartile Range       Z. Output ALL statistical results to text file";
 	std::cout << "\n\t" << std::string(110, 205);
 
 	// retrieve the user's input
-	char option = std::toupper(Input::inputChar("\n\tOption: "));
+	char option = std::toupper(Input::inputChar("\n\t\tOption: "));
 	return option;
 }
 
@@ -140,16 +144,16 @@ void Application::display_configure_menu()
 		std::cout << "\n\tCurrent Configuration: " << calc.getConfig();
 		std::cout << "\n\tConfigure Dataset Menu";
 		std::cout << "\n\t" << std::string(110, 205);
-		std::cout << "\n\tA. Population";
-		std::cout << "\n\tB. Sample";
+		std::cout << "\n\t\tA. Population";
+		std::cout << "\n\t\tB. Sample";
 		std::cout << "\n\t" << std::string(110, 196);
-		std::cout << "\n\tR. Return to Main Menu";
+		std::cout << "\n\t\tR. Return to Main Menu";
 		std::cout << "\n\t" << std::string(110, 205);
 
-		char option = toupper(Input::inputChar("\n\tOption: "));
+		char option = toupper(Input::inputChar("\n\t\tOption: "));
 		switch (option)
 		{
-			case 'A':
+			case 'A': // set to population
 			{
 				std::cout << "\n\tData Set configured to Population.";
 				calc.setConfig(Config::POPULATION);
@@ -159,7 +163,7 @@ void Application::display_configure_menu()
 				break;
 			}
 
-			case 'B':
+			case 'B': // set to sample
 			{
 				std::cout << "\n\tData Set configured to Sample.";
 				calc.setConfig(Config::SAMPLE);
@@ -171,7 +175,7 @@ void Application::display_configure_menu()
 
 			case 'R': return;
 
-			default:
+			default: // invalid option
 			{
 				std::cout << "\n\tERROR: Invalid Option (" << option << ")";
 				std::cout << "\n\n";
@@ -180,6 +184,80 @@ void Application::display_configure_menu()
 		}
 	} while (true);
 }
+
+void Application::display_insert_menu()
+{
+	do
+	{
+		std::system("cls");
+		std::cout << "\n\tData set : " << calc;
+		std::cout << "\n";
+		std::cout << "\n\tInsert Dataset Menu";
+		std::cout << "\n\t" << std::string(110, 205);
+		std::cout << "\n\t\tA. Insert user-inputted values";
+		std::cout << "\n\t\tB. Insert a specified number of random values";
+		std::cout << "\n\t\tC. Read data from file and insert values";
+		std::cout << "\n\t" << std::string(110, 196);
+		std::cout << "\n\t\tR. Return";
+		std::cout << "\n\t" << std::string(110, 205);
+		char option = toupper(Input::inputChar("\n\t\tOption: "));
+
+		switch (option)
+		{
+			case 'A': // user inputted values
+			{
+				std::cout << "\n\n";
+				std::system("pause");
+				break;
+			}
+
+			case 'B': // set number of randomly generated values
+			{
+				// get the number of values to insert
+				int nums = Input::inputInteger("\n\tEnter the number of values to insert: ", true);
+
+				// get the upper and lower limits of the values
+				int lower_bound = Input::inputDouble("\n\tEnter the lower-bound to generate: ");
+				int upper_bound = 0;
+
+				// check if the lower bound is negative or positive
+				if (lower_bound >= 0)
+					upper_bound = Input::inputDouble("\n\tEnter the upper-bound to generate: ", lower_bound, true);
+				else
+					upper_bound = Input::inputDouble("\n\tEnter the upper-bound to generate: ", lower_bound, false);
+
+				// insert randomly generated values
+				Dataset random;
+				if (lower_bound > upper_bound) // cases where both numbers are negative. upper_bound is the smaller one
+					random = calc.insertRandom(nums, upper_bound, lower_bound);
+				else
+					random = calc.insertRandom(nums, lower_bound, upper_bound);
+
+				std::cout << "\n\tInserted the values: " << random;
+				std::cout << "\n\n";
+				std::system("pause");
+				break;
+			}
+
+			case 'C': // read from file and insert into dataset
+			{
+				std::cout << "\n\n";
+				std::system("pause");
+				break;
+			}
+
+			case 'R': return;
+				
+			default: // invalid input
+			{
+				std::cout << "\n\tERROR: Invalid Option (" << option << ")";
+				std::cout << "\n\n";
+				std::system("pause");
+			}
+		}
+	} while (true);
+}
+
 
 void Application::calculate(CalculatorOption option, std::ostream &out) const
 {

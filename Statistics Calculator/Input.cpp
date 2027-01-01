@@ -246,7 +246,7 @@ double Input::inputDouble(const std::string& prompt, double start, bool posNeg)
 		else if (posNeg && input <= start)
 			std::cout << "ERROR: Invalid input. Must be greater than or equal to " << start << ".\n";
 		else if (!posNeg && input >= start)
-			std::cout << "ERROR: Invalid input. Must be lesser than or equal to " << start << ".\n";
+			std::cout << "ERROR: Invalid input. Must be less than or equal to " << start << ".\n";
 		else
 			break;
 	} while (true);

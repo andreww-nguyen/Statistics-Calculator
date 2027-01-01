@@ -463,6 +463,8 @@ int Dataset::find(double val) const
 
 std::ostream &operator <<(std::ostream &out, const Dataset &data)
 {
+	out << "[ ";
+	bool first = true;
 	for (double val : data)
 	{
 		std::ostringstream formatted;
@@ -471,14 +473,19 @@ std::ostream &operator <<(std::ostream &out, const Dataset &data)
 		std::string value = formatted.str();
 
 		value.erase(value.find_last_not_of('0') + 1, std::string::npos);
-	    
-		// Remove trailing decimal point if it's the last character
-		if (value.back() == '.') {
-			value.pop_back();
-		}
 
-		out << std::right << std::setw(9) << value;
+		if (value.back() == '.')
+			value.pop_back();
+
+		if (first)
+		{
+			out << value;
+			first = false;
+		}
+		else
+			out << std::right << std::setw(9) << value;
 	}
 
+	out << " ]";
 	return out;
 }

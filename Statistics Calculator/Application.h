@@ -52,6 +52,7 @@ public:
 private:
 	char display_main_menu() const;
 	void display_configure_menu();
+	void display_insert_menu();
 	void calculate(CalculatorOption option, std::ostream &out) const;
 
 private:
