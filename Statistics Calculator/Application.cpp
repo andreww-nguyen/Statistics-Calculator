@@ -206,6 +206,24 @@ void Application::display_insert_menu()
 		{
 			case 'A': // user inputted values
 			{
+				std::string input = Input::inputString("\n\tEnter the value(s) to insert separated by spaces: ", true);
+
+				// use istream_iterators to construct a multiset from the input
+				std::istringstream stream { input };
+				std::multiset<double> values { std::istream_iterator<double>(stream), std::istream_iterator<double>() };
+
+				// Check whether the entire input was valid
+				if (!stream.eof() || values.empty())
+					std::cout << "\n\tERROR: One (or more) values were invalid.";
+				else
+				{
+					// insert the values
+					for (double val : values)
+						calc.insert(val);
+
+					std::cout << "\n\tSuccessfully inserted " << values.size() << " value(s).";
+				}
+
 				std::cout << "\n\n";
 				std::system("pause");
 				break;
@@ -217,8 +235,8 @@ void Application::display_insert_menu()
 				int nums = Input::inputInteger("\n\tEnter the number of values to insert: ", true);
 
 				// get the upper and lower limits of the values
-				int lower_bound = Input::inputDouble("\n\tEnter the lower-bound to generate: ");
-				int upper_bound = 0;
+				double lower_bound = Input::inputDouble("\n\tEnter the lower-bound to generate: ");
+				double upper_bound = 0;
 
 				// check if the lower bound is negative or positive
 				if (lower_bound >= 0)
@@ -241,6 +259,31 @@ void Application::display_insert_menu()
 
 			case 'C': // read from file and insert into dataset
 			{
+				// get the file name
+				std::string filename = Input::inputString("\n\tEnter the file to read from: ", false);
+				std::ifstream file { filename };
+
+				if (!file)
+					std::cout << "\n\tERROR: Unable to open file.";
+				else
+				{
+					// Use istream_iterators to construct a multiset from the file
+					std::multiset<double> values { std::istream_iterator<double>(file), std::istream_iterator<double>() };
+
+					// Check whether the entire file was valid
+					if (!file.eof() || values.empty())
+						std::cout << "\n\tERROR: One (or more) values in the file were invalid.";
+					else
+					{
+						// Insert the values
+						for (double val : values)
+							calc.insert(val);
+
+						std::cout << "\n\tSuccessfully inserted "
+							<< values.size() << " value(s) from the file.";
+					}
+				}
+
 				std::cout << "\n\n";
 				std::system("pause");
 				break;
